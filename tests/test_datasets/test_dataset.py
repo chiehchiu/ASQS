@@ -11,7 +11,7 @@ from mmseg.datasets import (ADE20KDataset, BaseSegDataset, BDD100KDataset,
                             LIPDataset, LoveDADataset, MapillaryDataset_v1,
                             MapillaryDataset_v2, NYUDataset, PascalVOCDataset,
                             PotsdamDataset, REFUGEDataset, SynapseDataset,
-                            iSAIDDataset)
+                            iSAIDDataset, ColorectalDataset)
 from mmseg.registry import DATASETS
 from mmseg.utils import get_classes, get_palette
 
@@ -473,3 +473,19 @@ def test_nyu_dataset():
     data = dataset[0]
     assert data.get('depth_map_path', None) is not None
     assert data.get('category_id', -1) == 26
+
+
+def test_colorectal_dataset():
+    dataset = ColorectalDataset(
+        data_root='data/ColorectalDataset',
+        data_prefix=dict(img_path='images', depth_map_path='annotations'),
+    )
+    import ipdb
+    ipdb.set_trace()
+    assert len(dataset) == 1
+    data = dataset[0]
+    assert data.get('depth_map_path', None) is not None
+    assert data.get('category_id', -1) == 26
+
+
+test_colorectal_dataset()
