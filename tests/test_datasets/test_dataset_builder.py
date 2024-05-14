@@ -150,3 +150,36 @@ def test_build_dataset():
     dataset_concat = ConcatDataset(datasets=[dataset1, dataset2])
     assert isinstance(dataset_concat, ConcatDataset)
     assert len(dataset_concat) == 2
+
+
+
+def test_colorectal_build_dataset():
+    data_root = '/home/mjc/code/medseg_dev/data/processed_colorectal_data/'
+    data_prefix = dict(img_path='img_dir/', seg_map_path='ann_dir/')
+    cfg = dict(type='ColorectalDataset',
+               data_root=data_root, 
+               data_prefix=data_prefix)
+    # import ipdb
+    # ipdb.set_trace()
+    dataset = DATASETS.build(cfg)
+    
+    # assert isinstance(dataset, ColorectalDataset)
+    assert dataset.cnt == 0
+    dataset = DATASETS.build(cfg, default_args=dict(cnt=1))
+    # assert isinstance(dataset, ColorectalDataset)
+    assert dataset.cnt == 1
+
+    # data_root = '/home/mjc/code/medseg_dev/data/processed_colorectal_data/'
+    # data_prefix = dict(img_path='img_dir/', seg_map_path='ann_dir/')
+test_colorectal_build_dataset()
+    # test RepeatDataset
+    # cfg = dict(
+    #     type='BaseSegDataset',
+    #     pipeline=[],
+    #     data_root=data_root,
+    #     data_prefix=data_prefix,
+    #     serialize_data=False)
+    # dataset = DATASETS.build(cfg)
+    # dataset_repeat = RepeatDataset(dataset=dataset, times=5)
+    # assert isinstance(dataset_repeat, RepeatDataset)
+    # assert len(dataset_repeat) == 25

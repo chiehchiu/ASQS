@@ -293,3 +293,54 @@ class TestLoading:
             input_results['depth_map_path']).shape[:2]
         assert results['gt_depth_map'].dtype == np.float32
         assert 'gt_depth_map' in results['seg_fields']
+
+
+def test_load_img():
+        data_prefix = '/home/mjc/code/medseg_dev/data/processed_colorectal_data/img_dir/train'
+        results = dict(img_path=osp.join(data_prefix, '1000887_20.png'))
+        transform = LoadImageFromFile()
+        results = transform(copy.deepcopy(results))
+        assert results['img_path'] == osp.join(data_prefix, '1000887_20.png')
+        assert results['img'].shape == (512, 512, 3)
+        assert results['img'].dtype == np.uint8
+        assert results['ori_shape'] == results['img'].shape[:2]
+        assert repr(transform) == transform.__class__.__name__ + \
+               "(ignore_empty=False, to_float32=False, color_type='color'," + \
+               " imdecode_backend='cv2', backend_args=None)"
+
+        # to_float32
+        transform = LoadImageFromFile(to_float32=True)
+        results = transform(copy.deepcopy(results))
+        assert results['img'].dtype == np.float32
+
+        # gray image
+        # results = dict(img_path=osp.join(data_prefix, 'gray.jpg'))
+        # transform = LoadImageFromFile()
+        # results = transform(copy.deepcopy(results))
+        # assert results['img'].shape == (288, 512, 3)
+        # assert results['img'].dtype == np.uint8
+
+        # transform = LoadImageFromFile(color_type='unchanged')
+        # results = transform(copy.deepcopy(results))
+        # assert results['img'].shape == (288, 512)
+        # assert results['img'].dtype == np.uint8
+def test_load_seg():
+        data_prefix = '/home/mjc/code/medseg_dev/data/processed_colorectal_data/ann_dir/train'
+        # results = dict(img_path=osp.join(data_prefix, '1000887_20.png'))
+        seg_path = osp.join(data_prefix, '1000887_20.png')
+        results = dict(
+            seg_map_path=seg_path, reduce_zero_label=True, seg_fields=[])
+        transform = LoadAnnotations()
+        results = transform(copy.deepcopy(results))
+        assert results['gt_seg_map'].shape == (512, 512)
+        assert results['gt_seg_map'].dtype == np.uint8
+        assert repr(transform) == transform.__class__.__name__ + \
+            "(reduce_zero_label=True, imdecode_backend='pillow', " + \
+            'backend_args=None)'
+
+        # reduce_zero_label
+        transform = LoadAnnotations(reduce_zero_label=True)
+        results = transform(copy.deepcopy(results))
+        assert results['gt_seg_map'].shape == (512, 512)
+        assert results['gt_seg_map'].dtype == np.uint8
+test_load_seg()

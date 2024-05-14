@@ -41,7 +41,8 @@ def test_swin_transformer():
         SwinTransformer(pretrain_img_size=(112, 112, 112))
 
     # Test absolute position embedding
-    temp = torch.randn((1, 3, 112, 112))
+    # temp = torch.randn((1, 3, 112, 112))
+    
     model = SwinTransformer(pretrain_img_size=112, use_abs_pos_embed=True)
     model.init_weights()
     model(temp)
@@ -98,3 +99,6 @@ def test_swin_transformer():
     model.init_weights()
     model.train()
     model(temp)
+
+
+test_swin_transformer()
