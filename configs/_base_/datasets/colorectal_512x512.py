@@ -1,11 +1,15 @@
 dataset_type = 'ColorectalDataset'
 data_root = 'data/processed_colorectal_data'
-img_scale = (224, 224)
+img_scale = (352, 352)
+
+reduce_zero_label=True
+
 train_pipeline = [
     dict(type='LoadImageFromFile'),
     dict(type='LoadAnnotations'),
     dict(type='Resize', scale=img_scale),
-    # dict(type='RandomRotFlip', rotate_prob=0.5, flip_prob=0.5, degree=20), #CUDA Error
+    dict(type='RandomFlip', direction=['horizontal', 'vertical'],prob=[0.5, 0.5]),
+    dict(type='RandomRotFlip', rotate_prob=0.0, flip_prob=0.5), #CUDA Error
     dict(type='PackSegInputs')
 ]
 test_pipeline = [
@@ -22,6 +26,7 @@ train_dataloader = dict(
     dataset=dict(
         type=dataset_type,
         data_root=data_root,
+        reduce_zero_label=reduce_zero_label,
         data_prefix=dict(
             img_path='img_dir/train', depth_map_path='ann_dir/train'),
         pipeline=train_pipeline))
@@ -33,6 +38,7 @@ val_dataloader = dict(
     dataset=dict(
         type=dataset_type,
         data_root=data_root,
+        reduce_zero_label=reduce_zero_label,
         data_prefix=dict(img_path='img_dir/val', depth_map_path='ann_dir/val'),
         pipeline=test_pipeline))
 test_dataloader = val_dataloader

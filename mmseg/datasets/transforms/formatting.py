@@ -60,6 +60,7 @@ class PackSegInputs(BaseTransform):
             - 'data_sample' (obj:`SegDataSample`): The annotation info of the
                 sample.
         """
+
         packed_results = dict()
         if 'img' in results:
             img = results['img']
@@ -103,7 +104,9 @@ class PackSegInputs(BaseTransform):
                 img_meta[key] = results[key]
         data_sample.set_metainfo(img_meta)
         packed_results['data_samples'] = data_sample
-
+        # import cv2
+        # cv2.imwrite('test_img.png',packed_results['inputs'].numpy()[0,:,:])
+        # cv2.imwrite('test_gt.png',data_sample.gt_sem_seg.data.numpy()[0,:,:]*255)
         return packed_results
 
     def __repr__(self) -> str:

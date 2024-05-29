@@ -18,6 +18,7 @@ from scipy.ndimage import gaussian_filter
 
 from mmseg.datasets.dataset_wrappers import MultiImageMixDataset
 from mmseg.registry import TRANSFORMS
+from monai.transforms import RandCropByPosNegLabeld
 
 try:
     import albumentations
@@ -202,6 +203,75 @@ class CLAHE(BaseTransform):
         repr_str += f'(clip_limit={self.clip_limit}, ' \
                     f'tile_grid_size={self.tile_grid_size})'
         return repr_str
+
+
+@TRANSFORMS.register_module()
+class RandomCropByLabel(BaseTransform):
+    """
+    Crop random fixed sized regions with the center being a foreground or background voxel
+    based on the Pos Neg Ratio.
+    Use MONAI to implement this function
+
+    """
+    def __init__(self,
+                 spatial_size,
+                 label=None,
+                 pos: float = 1.0,
+                 neg: float = 1.0,
+                 num_samples: int = 1,
+                 image=None,
+                 image_threshold: float = 0.0,
+                 fg_indices=None,
+                 bg_indices=None,
+                 allow_smaller: bool = False,
+                 num_views=1):
+
+        keys = []
+        for i in range(num_views):
+            data_name = 'data_%d' % i
+            keys.append(data_name)
+        keys.append('label')
+
+        self.num_views = num_views
+        # cropper
+        self.random_crop_by_label = RandCropByPosNegLabeld(keys=keys,
+                                                           label_key='label',
+                                                           spatial_size=spatial_size,
+                                                           pos=pos,
+                                                           neg=neg,
+                                                           num_samples=num_samples,
+                                                           image_threshold=image_threshold,
+                                                           allow_smaller=allow_smaller,
+                                                           allow_missing_keys=True)
+
+    def transform(self, results: dict) -> dict:
+        img = results['img']
+        label = results['gt_seg_map']
+
+        # isolate data from different views
+        ori_depth = label.shape[-1]
+        data_dict = {}
+        label_expanded = np.expand_dims(label, axis=-1)
+        label_repeated = np.repeat(label_expanded, 3, axis=-1)
+
+        for i in range(self.num_views):
+            data_dict['data_%d' % i] = img[:, :, ori_depth * i: ori_depth * (i + 1)][None]
+        data_dict['label'] = label_repeated[None]
+        outs = self.random_crop_by_label(data_dict)
+
+        data_list = []
+        for i in range(self.num_views):
+            data_list.append(np.array(outs[0]['data_%d' % i][0]))
+        img = np.concatenate(data_list, axis=-1) 
+
+        results['img'] = img
+        results['img_shape'] = img.shape
+
+        # crop semantic seg
+        results['gt_seg_map'] = np.array(outs[0]['label'][0][:,:,0])
+
+        return results
+
 
 
 @TRANSFORMS.register_module()

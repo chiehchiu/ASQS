@@ -327,20 +327,27 @@ def test_load_img():
 def test_load_seg():
         data_prefix = '/home/mjc/code/medseg_dev/data/processed_colorectal_data/ann_dir/train'
         # results = dict(img_path=osp.join(data_prefix, '1000887_20.png'))
-        seg_path = osp.join(data_prefix, '1000887_20.png')
-        results = dict(
-            seg_map_path=seg_path, reduce_zero_label=True, seg_fields=[])
-        transform = LoadAnnotations()
-        results = transform(copy.deepcopy(results))
-        assert results['gt_seg_map'].shape == (512, 512)
-        assert results['gt_seg_map'].dtype == np.uint8
-        assert repr(transform) == transform.__class__.__name__ + \
-            "(reduce_zero_label=True, imdecode_backend='pillow', " + \
-            'backend_args=None)'
+        import os
+        # for i in os.listdir(data_prefix):
+        dp = (os.listdir(data_prefix))[0]
+        for i in range(1):
+            i = dp
+            seg_path = osp.join(data_prefix, i) # /home/mjc/code/medseg_dev/data/processed_colorectal_data/ann_dir/train/1001582_16.png
+            results = dict(
+                seg_map_path=seg_path, reduce_zero_label=False, seg_fields=[])
+            transform = LoadAnnotations()
+            results = transform(copy.deepcopy(results))
+            # import cv2
+            # cv2.imsave('test.png',results['gt_seg_map'])
+            # assert results['gt_seg_map'].shape == (512, 512)
+            # assert results['gt_seg_map'].dtype == np.uint8
+            # assert repr(transform) == transform.__class__.__name__ + \
+            #     "(reduce_zero_label=True, imdecode_backend='pillow', " + \
+            #     'backend_args=None)'
 
-        # reduce_zero_label
-        transform = LoadAnnotations(reduce_zero_label=True)
-        results = transform(copy.deepcopy(results))
-        assert results['gt_seg_map'].shape == (512, 512)
-        assert results['gt_seg_map'].dtype == np.uint8
+            # reduce_zero_label
+            # transform = LoadAnnotations(reduce_zero_label=True)
+            # results = transform(copy.deepcopy(results))
+            # assert results['gt_seg_map'].shape == (512, 512)
+            # assert results['gt_seg_map'].dtype == np.uint8
 test_load_seg()

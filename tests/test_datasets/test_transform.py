@@ -23,7 +23,7 @@ def test_resize():
     # Test `Resize`, `RandomResize` and `RandomChoiceResize` from
     # MMCV transform. Noted: `RandomResize` has args `scales` but
     # `Resize` and `RandomResize` has args `scale`.
-    transform = dict(type='Resize', scale=(1333, 800), keep_ratio=True)
+    transform = dict(type='RandomCropByLabel',spatial_size=(20,20,1))
     resize_module = TRANSFORMS.build(transform)
 
     results = dict()
@@ -31,6 +31,7 @@ def test_resize():
     img = mmcv.imread(
         osp.join(osp.dirname(__file__), '../data/color.jpg'), 'color')
     results['img'] = img
+    results['gt_seg_map'] = img
     results['img_shape'] = img.shape
     results['ori_shape'] = img.shape
     # Set initial values for default meta_keys
@@ -38,6 +39,7 @@ def test_resize():
     results['scale_factor'] = 1.0
 
     resized_results = resize_module(results.copy())
+
     # img_shape = results['img'].shape[:2] in ``MMCV resize`` function
     # so right now it is (750, 1333) rather than (750, 1333, 3)
     assert resized_results['img_shape'] == (750, 1333)
@@ -147,6 +149,13 @@ def test_resize():
     resize_module = TRANSFORMS.build(transform)
     resized_results = resize_module(results.copy())
     assert resized_results['img_shape'] == (1138, 640)
+
+test_resize()
+
+
+
+
+
 
 
 def test_flip():
