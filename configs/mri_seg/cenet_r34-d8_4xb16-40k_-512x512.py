@@ -11,7 +11,8 @@ model = dict(
     )
 
 dataset_type = 'ColorectalDataset'
-data_root = 'data/processed_colorectal_data'
+# data_root = 'data/processed_colorectal_data'
+data_root = 'data/hrt2_seg_validation_set_200'
 train_pipeline = [
     dict(type='LoadImageFromFile'),
     dict(type='LoadAnnotations'),
@@ -47,7 +48,8 @@ val_dataloader = dict(
         type=dataset_type,
         data_root=data_root,
         reduce_zero_label=reduce_zero_label,
-        data_prefix=dict(img_path='img_dir/val', depth_map_path='ann_dir/val'),
+        # data_prefix=dict(img_path='img_dir/val', depth_map_path='ann_dir/val'),
+        data_prefix=dict(img_path='img', depth_map_path='ann'),
         pipeline=test_pipeline))
 test_dataloader = val_dataloader
 

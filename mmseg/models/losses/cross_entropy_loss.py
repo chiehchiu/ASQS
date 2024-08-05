@@ -48,6 +48,9 @@ def cross_entropy(pred,
         weight=class_weight,
         reduction='none',
         ignore_index=ignore_index)
+    # print('min:',pred.min())
+    # print('max:',pred.max())
+    
 
     # apply weights and do the reduction
     # average loss over non-ignored elements
@@ -74,7 +77,7 @@ def cross_entropy(pred,
         weight = weight.float()
     loss = weight_reduce_loss(
         loss, weight=weight, reduction=reduction, avg_factor=avg_factor)
-
+    # print('loss:',loss)
     return loss
 
 

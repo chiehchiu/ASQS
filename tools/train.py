@@ -86,7 +86,6 @@ def main():
 
     # resume training
     cfg.resume = args.resume
-
     # build the runner from config
     if 'runner_type' not in cfg:
         # build the default runner

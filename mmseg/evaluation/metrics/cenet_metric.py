@@ -5,6 +5,7 @@ from typing import Dict, List, Optional, Sequence
 
 import numpy as np
 import torch
+import torch.nn.functional as F
 from mmengine.dist import is_main_process
 from mmengine.evaluator import BaseMetric
 from mmengine.logging import MMLogger, print_log
@@ -60,6 +61,7 @@ class CEMetric(BaseMetric):
         self.nan_to_num = nan_to_num
         self.beta = beta
         self.output_dir = output_dir
+        self.losses = []
         if self.output_dir and is_main_process():
             mkdir_or_exist(self.output_dir)
         self.format_only = format_only
@@ -78,7 +80,7 @@ class CEMetric(BaseMetric):
         num_classes = len(self.dataset_meta['classes'])
         for data_sample in data_samples:
             pred_label = data_sample['pred_sem_seg']['data'].squeeze()
-  
+            pred_logist = data_sample['seg_logits']['data'].squeeze()
             # format_only always for test dataset without ground truth
             if not self.format_only:
                 label = data_sample['gt_sem_seg']['data'].squeeze().to(
@@ -86,7 +88,9 @@ class CEMetric(BaseMetric):
                 self.results.append(
                     self.intersect_and_union(pred_label, label, num_classes,
                                              self.ignore_index))
+                self.losses.append(self.cal_loss(pred_logist,label))
             # format_result
+
             if self.output_dir is not None:
                 basename = osp.splitext(osp.basename(
                     data_sample['img_path']))[0]
@@ -121,6 +125,13 @@ class CEMetric(BaseMetric):
         # [(A_1, B_1, C_1, D_1), ...,  (A_n, B_n, C_n, D_n)] to
         # ([A_1, ..., A_n], ..., [D_1, ..., D_n])
         results = tuple(zip(*results))
+
+        losses = torch.tensor(self.losses)
+        print_log('max losses: '+str(losses.max()),logger)
+        print_log('min losses:'+str(losses.min()),logger)
+        print_log('mean losses:'+str(losses.mean()),logger)
+        self.losses = [] #init again
+
         assert len(results) == 4 # area_intersect, area_union, area_pred_label, area_label
         total_area_intersect = sum(results[0])
         total_area_union = sum(results[1])
@@ -160,6 +171,15 @@ class CEMetric(BaseMetric):
         print_log('\n' + class_table_data.get_string(), logger=logger)
 
         return metrics
+    
+
+    @staticmethod
+    def cal_loss(pred_label: torch.tensor, label: torch.tensor):
+        weights =  torch.tensor([1, 80, 40]).float().to(device='cuda')
+        pred_label = pred_label.unsqueeze(0)
+        label = label.unsqueeze(0)
+        loss = F.cross_entropy(pred_label,label.to(torch.int64),weights,reduction='mean')
+        return loss
 
     @staticmethod
     def intersect_and_union(pred_label: torch.tensor, label: torch.tensor,
@@ -285,3 +305,4 @@ class CEMetric(BaseMetric):
                 for metric, metric_value in ret_metrics.items()
             })
         return ret_metrics
+

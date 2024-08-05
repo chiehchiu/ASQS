@@ -16,10 +16,10 @@ data_root = 'data/processed_colorectal_data'
 train_pipeline = [
     dict(type='LoadImageFromFile'),
     dict(type='LoadAnnotations'),
-    dict(type='RandomCropByLabel',spatial_size=spatial_size),
+    dict(type='RandomCropByLabel',spatial_size=spatial_size,pos=9,neg=1,num_samples=10),
     dict(type='Resize', scale=img_scale),
     dict(type='RandomFlip', direction=['horizontal', 'vertical'],prob=[0.5, 0.5]),
-    dict(type='RandomRotFlip', rotate_prob=0.0, flip_prob=0.5), #CUDA Error
+    dict(type='RandomRotFlip', rotate_prob=0.0, flip_prob=0.5), 
     dict(type='PackSegInputs')
 ]
 test_pipeline = [
