@@ -74,8 +74,6 @@ class ColorectalDataset(BaseSegDataset):
         #TODO
         classes=('background', 'tumor', 'wall'))
 
-    # (data_root,data_prefix)
-    # data_prefix=dict(img_path='img', depth_map_path='label')
     def __init__(self,
                  data_prefix=dict(
                      img_path='img', depth_map_path='label'),
