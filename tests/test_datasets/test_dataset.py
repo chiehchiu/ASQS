@@ -478,7 +478,7 @@ def test_nyu_dataset():
 def test_colorectal_dataset():
     dataset = ColorectalDataset(
         data_root='data/ColorectalDataset',
-        data_prefix=dict(img_path='images', depth_map_path='annotations'),
+        data_prefix=dict(img_path='img', depth_map_path='label'),
     )
     import ipdb
     ipdb.set_trace()

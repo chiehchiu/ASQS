@@ -40,8 +40,11 @@ model = dict(
         num_classes=3,
         norm_cfg=norm_cfg,
         align_corners=False,
-        loss_decode=dict(
-            type='CrossEntropyLoss', use_sigmoid=False, loss_weight=1.0)),
+        # loss_decode=dict(
+        #     type='CrossEntropyLoss', use_sigmoid=False,class_weight=[0.1, 80, 40], loss_weight=1.0)),
+        loss_decode=[
+        dict(type='CrossEntropyLoss', use_sigmoid=False,class_weight=[0.1, 80, 40],loss_weight=1.0),
+        dict(type='DiceLoss', loss_name='loss_dice', loss_weight=5.0,ignore_index=0)]),
     auxiliary_head=dict(
         type='FCNHead',
         in_channels=256,
@@ -53,13 +56,17 @@ model = dict(
         num_classes=3,
         norm_cfg=norm_cfg,
         align_corners=False,
-        loss_decode=dict(
-            type='CrossEntropyLoss', use_sigmoid=False, loss_weight=0.4)),
+        # loss_decode=dict(
+        #     type='CrossEntropyLoss', use_sigmoid=False,class_weight=[0.1, 80, 40], loss_weight=1)),
+        loss_decode=[
+        dict(type='CrossEntropyLoss', use_sigmoid=False,class_weight=[0.1, 80, 40],loss_weight=1.0),
+        dict(type='DiceLoss', loss_name='loss_dice', loss_weight=5.0,ignore_index=0)]),
     train_cfg=dict(),
     test_cfg=dict(mode='whole'))
 
 dataset_type = 'ColorectalDataset'
-data_root = 'data/crc'
+# data_root = 'data/crc'
+data_root = 'data/processed_colorectal_data'
 train_pipeline = [
     dict(type='LoadImageFromFile'),
     dict(type='LoadAnnotations'),
@@ -84,25 +91,29 @@ train_dataloader = dict(
         data_root=data_root,
         reduce_zero_label=reduce_zero_label,
         data_prefix=dict(
-            img_path='train/image', depth_map_path='train/label'),
+            # img_path='val/image', depth_map_path='val/label'),
+        img_path='img_dir/train', depth_map_path='ann_dir/train'),
         pipeline=train_pipeline))
 val_dataloader = dict(
     batch_size=48,
     num_workers=8,
+
+    
     persistent_workers=True,
     sampler=dict(type='DefaultSampler', shuffle=False),
     dataset=dict(
         type=dataset_type,
         data_root=data_root,
         reduce_zero_label=reduce_zero_label,
-        data_prefix=dict(img_path='val/image', depth_map_path='val/label'),
+        data_prefix=dict(
+            # img_path='val/image', depth_map_path='val/label'),
+            img_path='img_dir/val', depth_map_path='ann_dir/val'),
         pipeline=test_pipeline))
 test_dataloader = val_dataloader
 
-# val_evaluator = dict(type='CEMetric', iou_metrics=['mDice'])#,ignore_index = 0)
-val_evaluator = dict(type='IoUMetric', iou_metrics=['mIoU'])
+val_evaluator = dict(type='CEMetric', iou_metrics=['mDice'])#,ignore_index = 0)
+# val_evaluator = dict(type='IoUMetric', iou_metrics=['mIoU'])
 test_evaluator = val_evaluator
-
 
 # optimizer
 optimizer = dict(type='SGD', lr=0.01, momentum=0.95, weight_decay=0.0005)
@@ -118,7 +129,7 @@ param_scheduler = [
         by_epoch=False)
 ]
 # training schedule for 20k
-train_cfg = dict(type='IterBasedTrainLoop', max_iters=20000, val_interval=200)
+train_cfg = dict(type='IterBasedTrainLoop', max_iters=20000, val_interval=100)
 val_cfg = dict(type='ValLoop')
 test_cfg = dict(type='TestLoop')
 
