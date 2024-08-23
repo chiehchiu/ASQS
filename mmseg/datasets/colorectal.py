@@ -126,7 +126,6 @@ class ColorectalDataset(BaseSegDataset):
             data_info['seg_fields'] = []
             data_info['reduce_zero_label'] = self.reduce_zero_label
             data_info['category_id'] = self._get_category_id_from_filename(img)
-
             # import matplotlib.image as mpimg
             # import numpy as np
             # if len(np.unique(mpimg.imread(data_info['seg_map_path'])))>0:

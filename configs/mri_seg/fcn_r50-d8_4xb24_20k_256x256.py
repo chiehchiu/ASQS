@@ -105,7 +105,7 @@ val_dataloader = dict(
         reduce_zero_label=reduce_zero_label,
         data_prefix=dict(
             # img_path='val/image', depth_map_path='val/label'),
-            img_path='img_dir/val', depth_map_path='ann_dir/val'),
+            img_path='img_dir/train', depth_map_path='ann_dir/train'),
         pipeline=test_pipeline))
 test_dataloader = val_dataloader
 

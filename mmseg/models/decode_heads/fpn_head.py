@@ -53,7 +53,7 @@ class FPNHead(BaseDecodeHead):
 
     def forward(self, inputs):
 
-        x = self._transform_inputs(inputs)
+        x = self._transform_inputs(inputs) #resize_concat;multiple_select;select_index 
 
         output = self.scale_heads[0](x[0])
         for i in range(1, len(self.feature_strides)):

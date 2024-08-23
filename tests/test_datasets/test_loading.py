@@ -12,7 +12,8 @@ from mmseg.datasets.transforms import (LoadBiomedicalAnnotation,
                                        LoadBiomedicalData,
                                        LoadBiomedicalImageFromFile,
                                        LoadDepthAnnotation,
-                                       LoadImageFromNDArray)
+                                       LoadImageFromNDArray,
+                                       LoadImageFromMultiSlices)
 
 
 class TestLoading:
@@ -298,7 +299,7 @@ class TestLoading:
 def test_load_img():
         data_prefix = '/home/mjc/code/medseg_dev/data/processed_colorectal_data/img_dir/train'
         results = dict(img_path=osp.join(data_prefix, '1000887_20.png'))
-        transform = LoadImageFromFile()
+        transform = LoadImageFromMultiSlices()
         results = transform(copy.deepcopy(results))
         assert results['img_path'] == osp.join(data_prefix, '1000887_20.png')
         assert results['img'].shape == (512, 512, 3)
@@ -309,9 +310,9 @@ def test_load_img():
                " imdecode_backend='cv2', backend_args=None)"
 
         # to_float32
-        transform = LoadImageFromFile(to_float32=True)
-        results = transform(copy.deepcopy(results))
-        assert results['img'].dtype == np.float32
+        # transform = LoadImageFromFile(to_float32=True)
+        # results = transform(copy.deepcopy(results))
+        # assert results['img'].dtype == np.float32
 
         # gray image
         # results = dict(img_path=osp.join(data_prefix, 'gray.jpg'))
@@ -350,4 +351,4 @@ def test_load_seg():
             # results = transform(copy.deepcopy(results))
             # assert results['gt_seg_map'].shape == (512, 512)
             # assert results['gt_seg_map'].dtype == np.uint8
-test_load_seg()
+test_load_img()

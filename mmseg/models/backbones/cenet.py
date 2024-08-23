@@ -198,9 +198,72 @@ class CE_Net(nn.Module):
         super(CE_Net, self).__init__()
         filters = [64, 128, 256, 512]
         resnet = models.resnet34(pretrained=True)
-        # resnet = models.resnet18(pretrained=True)
-        # pretrained_param = 'pretrained_model/best_model_tmp3.pth'
-        # resnet = torch.load(pretrained_param)
+        # self.firstconv = nn.Conv2d(7, 64, kernel_size=(7,7),stride=(2,2),padding=(3, 3), bias=False)
+        self.firstconv = resnet.conv1
+        self.firstbn = resnet.bn1
+        self.firstrelu = resnet.relu
+        self.firstmaxpool = resnet.maxpool
+        self.encoder1 = resnet.layer1
+        self.encoder2 = resnet.layer2
+        self.encoder3 = resnet.layer3
+        self.encoder4 = resnet.layer4
+
+        self.dblock = DACblock(512)
+        self.spp = SPPblock(512)
+        # self.dblock = DACblock(2048)
+        # self.spp = SPPblock(2048)
+
+        self.decoder4 = DecoderBlock(516, filters[2])
+        # self.decoder4 = DecoderBlock(2052, filters[2])  #256
+        self.decoder3 = DecoderBlock(filters[2], filters[1])  # 256 128
+        self.decoder2 = DecoderBlock(filters[1], filters[0])
+        self.decoder1 = DecoderBlock(filters[0], filters[0])
+
+        self.finaldeconv1 = nn.ConvTranspose2d(filters[0], 32, 4, 2, 1)
+        self.finalrelu1 = nonlinearity
+        self.finalconv2 = nn.Conv2d(32, 32, 3, padding=1)
+        self.finalrelu2 = nonlinearity
+        self.finalconv3 = nn.Conv2d(32, num_classes, 3, padding=1)
+
+    def forward(self, x):
+        # Encoder
+        # print('x.shape:',x.shape) torch.Size([48, 3, 512, 512])
+        x = self.firstconv(x)  # torch.Size([48, 64, 256, 256]) 降一次
+        x = self.firstbn(x)
+        x = self.firstrelu(x)
+        x = self.firstmaxpool(x)  # torch.Size([48, 64, 128, 128]) 降一次
+        e1 = self.encoder1(x)  # torch.Size([48, 64, 128, 128])
+        e2 = self.encoder2(e1)  # torch.Size([48, 128, 64, 64])
+        e3 = self.encoder3(e2)  # torch.Size([48, 256, 32, 32])
+        e4 = self.encoder4(e3)  # torch.Size([48, 512, 16, 16])
+
+        # Center
+        e4 = self.dblock(e4) # torch.Size([48, 512, 16, 16])
+        e4 = self.spp(e4) #torch.Size([48, 516, 16, 16])
+
+        # Decoder
+        d4 = self.decoder4(e4) + e3  # torch.Size([48, 256, 32, 32]) + torch.Size([48, 256, 32, 32])->torch.Size([48, 256, 32, 32])
+        d3 = self.decoder3(d4) + e2  # ->torch.Size([48, 128, 64, 64])
+        d2 = self.decoder2(d3) + e1  # ->torch.Size([48, 64, 128, 128])
+        d1 = self.decoder1(d2)  # ->torch.Size([48, 64, 256, 256])
+
+        out = self.finaldeconv1(d1)  # ->torch.Size([48, 32, 512, 512])
+        out = self.finalrelu1(out)
+        out = self.finalconv2(out)
+        out = self.finalrelu2(out)
+        out = self.finalconv3(out)  # ->torch.Size([48, 3, 512, 512])
+        # print(torch.sigmoid(out).shape)
+
+        return out
+
+
+
+@MODELS.register_module()
+class CE_Net18(nn.Module):
+    def __init__(self, num_classes=3, in_channels=3):
+        super(CE_Net18, self).__init__()
+        filters = [64, 128, 256, 512]
+        resnet = models.resnet18(pretrained=True)
         self.firstconv = resnet.conv1
         self.firstbn = resnet.bn1
         self.firstrelu = resnet.relu
@@ -258,6 +321,69 @@ class CE_Net(nn.Module):
 
         return out
 
+@MODELS.register_module()
+class CE_Net_UNet(nn.Module):
+    def __init__(self, num_classes=3, in_channels=3):
+        super(CE_Net_UNet, self).__init__()
+        filters = [64, 128, 256, 512]
+        resnet = models.resnet34(pretrained=True)
+        # self.firstconv = nn.Conv2d(7, 64, kernel_size=(7,7),stride=(2,2),padding=(3, 3), bias=False)
+        self.firstconv = resnet.conv1
+        self.firstbn = resnet.bn1
+        self.firstrelu = resnet.relu
+        self.firstmaxpool = resnet.maxpool
+        self.encoder1 = resnet.layer1
+        self.encoder2 = resnet.layer2
+        self.encoder3 = resnet.layer3
+        self.encoder4 = resnet.layer4
+
+        self.dblock = DACblock(512)
+        self.spp = SPPblock(512)
+        # self.dblock = DACblock(2048)
+        # self.spp = SPPblock(2048)
+
+        self.decoder4 = DecoderBlock(512, filters[2])
+        # self.decoder4 = DecoderBlock(2052, filters[2])  #256
+        self.decoder3 = DecoderBlock(filters[2], filters[1])  # 256 128
+        self.decoder2 = DecoderBlock(filters[1], filters[0])
+        self.decoder1 = DecoderBlock(filters[0], filters[0])
+
+        self.finaldeconv1 = nn.ConvTranspose2d(filters[0], 32, 4, 2, 1)
+        self.finalrelu1 = nonlinearity
+        self.finalconv2 = nn.Conv2d(32, 32, 3, padding=1)
+        self.finalrelu2 = nonlinearity
+        self.finalconv3 = nn.Conv2d(32, num_classes, 3, padding=1)
+
+    def forward(self, x):
+        # Encoder
+        # print('x.shape:',x.shape) torch.Size([48, 3, 512, 512])
+        x = self.firstconv(x)  # torch.Size([48, 64, 256, 256]) 降一次
+        x = self.firstbn(x)
+        x = self.firstrelu(x)
+        x = self.firstmaxpool(x)  # torch.Size([48, 64, 128, 128]) 降一次
+        e1 = self.encoder1(x)  # torch.Size([48, 64, 128, 128])
+        e2 = self.encoder2(e1)  # torch.Size([48, 128, 64, 64])
+        e3 = self.encoder3(e2)  # torch.Size([48, 256, 32, 32])
+        e4 = self.encoder4(e3)  # torch.Size([48, 512, 16, 16])
+
+        # Center
+        # e4 = self.dblock(e4) # torch.Size([48, 512, 16, 16])
+        # e4 = self.spp(e4) #torch.Size([48, 516, 16, 16])
+
+        # Decoder
+        d4 = self.decoder4(e4) + e3  # torch.Size([48, 256, 32, 32]) + torch.Size([48, 256, 32, 32])->torch.Size([48, 256, 32, 32])
+        d3 = self.decoder3(d4) + e2  # ->torch.Size([48, 128, 64, 64])
+        d2 = self.decoder2(d3) + e1  # ->torch.Size([48, 64, 128, 128])
+        d1 = self.decoder1(d2)  # ->torch.Size([48, 64, 256, 256])
+
+        out = self.finaldeconv1(d1)  # ->torch.Size([48, 32, 512, 512])
+        out = self.finalrelu1(out)
+        out = self.finalconv2(out)
+        out = self.finalrelu2(out)
+        out = self.finalconv3(out)  # ->torch.Size([48, 3, 512, 512])
+        # print(torch.sigmoid(out).shape)
+
+        return out
 
 class double_conv(nn.Module):
     def __init__(self, in_ch, out_ch):

@@ -480,8 +480,6 @@ def test_colorectal_dataset():
         data_root='data/ColorectalDataset',
         data_prefix=dict(img_path='img', depth_map_path='label'),
     )
-    import ipdb
-    ipdb.set_trace()
     assert len(dataset) == 1
     data = dataset[0]
     assert data.get('depth_map_path', None) is not None

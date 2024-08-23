@@ -5,11 +5,11 @@ from .ic_neck import ICNeck
 from .jpu import JPU
 from .mla_neck import MLANeck
 from .multilevel_neck import MultiLevelNeck
-#from .unet_neck import UNetNeck
+from .unet_neck import UNetNeck
 #from .fusion_unet_neck import FusionUNetNeck
 #from .gap import GlobalAveragePooling
 
 __all__ = [
-    'FPN', 'MultiLevelNeck', 'MLANeck', 'ICNeck', 'JPU', 'Feature2Pyramid',
+    'FPN', 'MultiLevelNeck', 'MLANeck', 'ICNeck', 'JPU', 'Feature2Pyramid','UNetNeck'
  #   'UNetNeck', 'GlobalAveragePooling', 'FusionUNetNeck'
 ]
