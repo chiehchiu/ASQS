@@ -100,7 +100,7 @@ test_evaluator = val_evaluator
 
 # optimizer
 optimizer = dict(
-    type='AdamW', lr=0.0001, betas=(0.9, 0.999), weight_decay=0.0001)
+    type='AdamW', lr=0.001, betas=(0.9, 0.999), weight_decay=0.001)
 optim_wrapper = dict(type='OptimWrapper', optimizer=optimizer, clip_grad=None)
 # learning policy
 param_scheduler = [

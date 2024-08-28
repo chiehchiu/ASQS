@@ -12,8 +12,11 @@ from mmengine.logging import MMLogger, print_log
 from mmengine.utils import mkdir_or_exist
 from PIL import Image
 from prettytable import PrettyTable
-
+import mmcv
+from mmengine.fileio import get
+from mmengine.visualization import Visualizer
 from mmseg.registry import METRICS
+import matplotlib.pyplot as plt
 
 
 @METRICS.register_module()
@@ -89,21 +92,36 @@ class CEMetric(BaseMetric):
                     self.intersect_and_union(pred_label, label, num_classes,
                                              self.ignore_index))
                 self.losses.append(self.cal_loss(pred_logist,label))
-            # format_result
+                data_sample['loss']=self.cal_loss(pred_logist,label)
 
+            # format_result
+            # self.output_dir = '/home/mjc/code/medseg_dev/debug_train/'
             if self.output_dir is not None:
                 basename = osp.splitext(osp.basename(
                     data_sample['img_path']))[0]
                 png_filename = osp.abspath(
                     osp.join(self.output_dir, f'{basename}.png'))
                 output_mask = pred_label.cpu().numpy()
-                # The index range of official ADE20k dataset is from 0 to 150.
-                # But the index range of output is from 0 to 149.
-                # That is because we set reduce_zero_label=True.
-                if data_sample.get('reduce_zero_label', False):
-                    output_mask = output_mask + 1
-                output = Image.fromarray(output_mask.astype(np.uint8))
-                output.save(png_filename)
+                img_path = data_sample['img_path']
+                img_bytes = get(img_path)
+                img = mmcv.imfrombytes(img_bytes, channel_order='rgb')
+
+                if data_sample['loss'].cpu().data>0.5:
+                    fig, axs = plt.subplots(1, 3, figsize=(15, 5))
+                    axs[0].imshow(img)
+                    axs[0].set_title('Image_'+basename+'.png')
+                    axs[0].axis('off')
+                    axs[1].imshow(output_mask*255)
+                    axs[1].set_title('Predict')
+                    axs[1].axis('off')
+                    # label[0,0] = 2 当label中所有的数据只有1的时候，imshow显示为黄色
+                    axs[2].imshow(label.cpu()*255)
+                    axs[2].set_title('GT')
+                    axs[2].axis('off')
+                    plt.savefig(self.output_dir+str(data_sample['loss'].cpu().data)+'_'+basename+'.png')
+                    plt.close()
+                
+
 
     def compute_metrics(self, results: list) -> Dict[str, float]:
         """Compute the metrics from processed results.
@@ -127,6 +145,7 @@ class CEMetric(BaseMetric):
         results = tuple(zip(*results))
 
         losses = torch.tensor(self.losses)
+        print_log('torch.tensor([0.1, 1.5, 0.8])')
         print_log('max losses: '+str(losses.max()),logger)
         print_log('min losses:'+str(losses.min()),logger)
         print_log('mean losses:'+str(losses.mean()),logger)
@@ -175,7 +194,7 @@ class CEMetric(BaseMetric):
 
     @staticmethod
     def cal_loss(pred_label: torch.tensor, label: torch.tensor):
-        weights =  torch.tensor([1, 80, 40]).float().to(device='cuda')
+        weights =  torch.tensor([0.1, 1.5, 0.8]).float().to(device='cuda') #########
         pred_label = pred_label.unsqueeze(0)
         label = label.unsqueeze(0)
         loss = F.cross_entropy(pred_label,label.to(torch.int64),weights,reduction='mean')
