@@ -385,6 +385,53 @@ class CE_Net_UNet(nn.Module):
 
         return out
 
+
+
+
+
+@MODELS.register_module()
+class CE_Net_Encoder(nn.Module):
+    def __init__(self, num_classes=3, in_channels=3):
+        super(CE_Net_Encoder, self).__init__()
+        filters = [64, 128, 256, 512]
+        resnet = models.resnet34(pretrained=True)
+        # self.firstconv = nn.Conv2d(7, 64, kernel_size=(7,7),stride=(2,2),padding=(3, 3), bias=False)
+        self.firstconv = resnet.conv1
+        self.firstbn = resnet.bn1
+        self.firstrelu = resnet.relu
+        self.firstmaxpool = resnet.maxpool
+        self.encoder1 = resnet.layer1
+        self.encoder2 = resnet.layer2
+        self.encoder3 = resnet.layer3
+        self.encoder4 = resnet.layer4
+
+
+    def forward(self, x):
+        # Encoder
+        # print('x.shape:',x.shape) torch.Size([48, 3, 512, 512])
+        x = self.firstconv(x)  # torch.Size([48, 64, 256, 256]) 降一次
+        x = self.firstbn(x)
+        x = self.firstrelu(x)
+        x = self.firstmaxpool(x)  # torch.Size([48, 64, 128, 128]) 降一次
+        e1 = self.encoder1(x)  # torch.Size([48, 64, 128, 128])
+        e2 = self.encoder2(e1)  # torch.Size([48, 128, 64, 64])
+        e3 = self.encoder3(e2)  # torch.Size([48, 256, 32, 32])
+        e4 = self.encoder4(e3)  # torch.Size([48, 512, 16, 16])
+
+        out=[]
+        out.append(e1)
+        out.append(e2)
+        out.append(e3)
+        out.append(e4)
+
+        return tuple(out)
+
+
+
+
+
+
+
 class double_conv(nn.Module):
     def __init__(self, in_ch, out_ch):
         super(double_conv, self).__init__()

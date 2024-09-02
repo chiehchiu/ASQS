@@ -23,7 +23,7 @@ model = dict(
         num_classes=3,
         # ignore_index=0,
         loss_decode=dict(
-            type='CrossEntropyLoss', use_sigmoid=False,class_weight=[0.1, 1.5, 0.8])),
+            type='CrossEntropyLoss', use_sigmoid=False)),
         # loss_decode=dict(
         #     type='dice_bce_loss')),
     # model training and testing settings

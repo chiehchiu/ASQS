@@ -31,7 +31,8 @@ class UpConvBlock(nn.Module):
         assert plugins is None, 'Not implemented yet.'
         self.upsample_cfg = upsample_cfg.copy()
         self.conv_block = conv_block(
-            in_channels=2 * skip_channels,
+            # in_channels=2 * skip_channels,
+            in_channels=skip_channels,
             out_channels=out_channels,
             num_convs=num_convs,
             stride=stride,
@@ -47,7 +48,8 @@ class UpConvBlock(nn.Module):
         """Forward function."""
         prev_shape = skip.shape[2:]
         x = resize(skip, size=prev_shape, **self.upsample_cfg)
-        out = torch.cat([skip, x], dim=1)
+        # out = torch.cat([skip, x], dim=1)
+        out = skip + x
         out = self.conv_block(out)
 
         return out
