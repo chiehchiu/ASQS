@@ -7,7 +7,8 @@ import re
 import os
 from mmseg.registry import DATASETS
 from .basesegdataset import BaseSegDataset
-
+from PIL import Image
+import numpy as np
 
 @DATASETS.register_module()
 class ColorectalMultiViewDataset(BaseSegDataset):
@@ -113,6 +114,8 @@ class ColorectalMultiViewDataset(BaseSegDataset):
 
         _suffix_len = len(self.img_suffix)
         # list those files and directories in current directory
+        pos = 0 
+        neg = 0
         for img in fileio.list_dir_or_file(
                 dir_path=img_dir,
                 list_dir=False,
@@ -127,17 +130,32 @@ class ColorectalMultiViewDataset(BaseSegDataset):
             data_info['seg_fields'] = []
             data_info['reduce_zero_label'] = self.reduce_zero_label
             data_info['category_id'] = self._get_category_id_from_filename(img)
-            multiview = 0
-            if multiview:
-                match = re.search(r'_(\d+)\.png', img)
-                i = int(match.group(1))
-                new_x = i + multiview
-                new_img_x = re.sub(r'_(\d+)\.png', f'_{new_x}.png', img)
-                new_y = i - multiview
-                new_img_y = re.sub(r'_(\d+)\.png', f'_{new_y}.png', img)
-                if os.path.exists(osp.join(img_dir, new_img_x)) and os.path.exists(osp.join(img_dir, new_img_y)):
+            oversample = 1
+            if oversample:
+                img = Image.open(data_info['seg_map_path'])
+                img_array = np.array(img)
+                if img_array.max()>0:
+                    for i in range(oversample+1):
+                        data_list.append(data_info)
+                        pos+=1
+                else:
                     data_list.append(data_info)
+                    neg+=1
+            # multiview = 0
+            # if multiview:
+            #     match = re.search(r'_(\d+)\.png', img)
+            #     i = int(match.group(1))
+            #     new_x = i + multiview
+            #     new_img_x = re.sub(r'_(\d+)\.png', f'_{new_x}.png', img)
+            #     new_y = i - multiview
+            #     new_img_y = re.sub(r'_(\d+)\.png', f'_{new_y}.png', img)
+            #     if os.path.exists(osp.join(img_dir, new_img_x)) and os.path.exists(osp.join(img_dir, new_img_y)):
+            #         data_list.append(data_info)
             else:
                 data_list.append(data_info)
         data_list = sorted(data_list, key=lambda x: x['img_path'])
+        if oversample:
+            print('OVERSAMPLE:',len(data_list))
+            print('pos:',pos)
+            print('neg:',neg)
         return data_list

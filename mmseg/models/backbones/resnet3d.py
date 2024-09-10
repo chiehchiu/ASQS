@@ -7,9 +7,9 @@ import torch.nn as nn
 import torch.utils.checkpoint as cp
 from mmcv.cnn import (build_conv_layer, build_norm_layer, build_plugin_layer,
                       constant_init, kaiming_init)
-# from mmcv.runner import load_checkpoint
-# from mmcv.runner.checkpoint import load_state_dict, load_from_torchvision, load_from_http, load_from_openmmlab
-# from mmcv.utils.parrots_wrapper import _BatchNorm
+from mmcv.runner import load_checkpoint
+from mmcv.runner.checkpoint import load_state_dict, load_from_torchvision, load_from_http, load_from_openmmlab
+from mmcv.utils.parrots_wrapper import _BatchNorm
 
 from mmseg.utils import get_root_logger
 from ..builder import BACKBONES

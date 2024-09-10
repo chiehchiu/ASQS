@@ -145,7 +145,6 @@ class CEMetric(BaseMetric):
         results = tuple(zip(*results))
 
         losses = torch.tensor(self.losses)
-        print_log('torch.tensor([0.1, 1.5, 0.8])')
         print_log('max losses: '+str(losses.max()),logger)
         print_log('min losses:'+str(losses.min()),logger)
         print_log('mean losses:'+str(losses.mean()),logger)
@@ -194,7 +193,8 @@ class CEMetric(BaseMetric):
 
     @staticmethod
     def cal_loss(pred_label: torch.tensor, label: torch.tensor):
-        weights =  torch.tensor([0.1, 1.5, 0.8]).float().to(device='cuda') #########
+        # weights =  torch.tensor([0.1, 1.5, 0.8]).float().to(device='cuda') #########
+        weights = None
         pred_label = pred_label.unsqueeze(0)
         label = label.unsqueeze(0)
         loss = F.cross_entropy(pred_label,label.to(torch.int64),weights,reduction='mean')

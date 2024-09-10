@@ -62,7 +62,7 @@ def main():
         default='backbone.layer4[2]',
         help='Target layers to visualize CAM')
     parser.add_argument(
-        '--category-index', default='7', help='Category to visualize CAM')
+        '--category-index', default='0', help='Category to visualize CAM')
     parser.add_argument(
         '--device', default='cuda:0', help='Device used for inference')
     args = parser.parse_args()
@@ -76,17 +76,18 @@ def main():
     # test a single image
     result = inference_model(model, args.img)
 
+
     # show the results
     show_result_pyplot(
         model,
         args.img,
         result,
-        draw_gt=False,
+        draw_gt=True,
         show=False if args.out_file is not None else True,
         out_file=args.out_file)
 
     # result data conversion
-    prediction_data = result.pred_sem_seg.data
+    prediction_data = result.pred_sem_seg.data 
     pre_np_data = prediction_data.cpu().numpy().squeeze(0)
 
     target_layers = args.target_layers
@@ -115,7 +116,8 @@ def main():
     with GradCAM(
             model=model,
             target_layers=target_layers,
-            use_cuda=torch.cuda.is_available()) as cam:
+            ) as cam:
+            # use_cuda=torch.cuda.is_available()) as cam:
         grayscale_cam = cam(input_tensor=input_tensor, targets=targets)[0, :]
         cam_image = show_cam_on_image(rgb_img, grayscale_cam, use_rgb=True)
 

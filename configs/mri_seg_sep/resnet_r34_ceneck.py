@@ -8,6 +8,8 @@ data_preprocessor = dict(
     type='CEDataPreProcessor',
     bgr_to_rgb=False,
     pad_val=0,
+    mean=[123.675, 116.28, 103.53],
+    std=[58.395, 57.12, 57.375],
     size=img_scale,
     seg_pad_val=256)
 norm_cfg = dict(type='SyncBN', requires_grad=True)

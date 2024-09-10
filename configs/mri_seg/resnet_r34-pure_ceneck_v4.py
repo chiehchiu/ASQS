@@ -9,7 +9,7 @@ data_preprocessor = dict(
     bgr_to_rgb=False,
     pad_val=0,
     size=img_scale,
-    seg_pad_val=256)
+    seg_pad_val=255)
 norm_cfg = dict(type='SyncBN', requires_grad=True)
 model = dict(
     type='EncoderDecoder',
@@ -100,7 +100,7 @@ optim_wrapper = dict(type='OptimWrapper', optimizer=optimizer, clip_grad=None)
 param_scheduler = [
     dict(
         type='PolyLR',
-        eta_min=1e-4,
+        eta_min=0,
         power=0.9,
         begin=0,
         end=20000,

@@ -1,30 +1,55 @@
-_base_ = [
-    '../_base_/models/cenet_r34.py', 
-    '../_base_/default_runtime.py'
-]
+_base_ = ['../_base_/default_runtime.py']
+
 img_scale = (512, 512)
-reduce_zero_label=False # bug
+reduce_zero_label=False 
 find_unused_parameters = True
-data_preprocessor = dict(size=img_scale)
+
+data_preprocessor = dict(
+    type='CEDataPreProcessor',
+    bgr_to_rgb=False,
+    pad_val=0,
+    size=img_scale,
+    mean =  [67.59,67.59,67.59],
+    std =  [36.29,36.29,36.29],
+    seg_pad_val=255)
+norm_cfg = dict(type='BN', requires_grad=True)
 model = dict(
+    type='EncoderDecoder',
     data_preprocessor=data_preprocessor,
+    pretrained='torchvision://resnet34',
+    backbone=dict(
+        type='ResNet',
+        depth=34,
+        num_stages=4,
+        out_indices=(0, 1, 2, 3),
+        # dilations=(1, 1, 2, 4),
+        # strides=(1, 2, 1, 1),
+        dilations=(1, 1, 1, 1),
+        strides=(1, 2, 2, 2),
+        norm_cfg=norm_cfg,
+        norm_eval=False,
+        style='pytorch',
+        contract_dilation=True),
     neck=dict(
-        type='UNetNeck',
-        in_channels=[64, 64, 128, 256, 512],
-        upsample_cfg=dict(type='InterpConv')),
-    decode_head=dict(
-        type='FCNHead',
-        in_channels=64,
-        channels=64,
+        type='CENetNeck',
+        in_channels=[64, 128, 256, 512],
+        out_channels=64, #大小和第一层是一样的:64,128,128
+        channels=32,
         num_classes=3,
+        num_outs=4),
+    decode_head=dict(
+        type='CEHead',
+        in_channels=0,
+        channels=0,
+        num_classes=0,
         loss_decode=[
-        dict(type='CrossEntropyLoss', use_sigmoid=False,class_weight=[0.1, 80, 40],loss_weight=1.0),
-        dict(type='DiceLoss', loss_name='loss_dice', loss_weight=5.0)]
-    ))
+        dict(type='CrossEntropyLoss', use_sigmoid=True,loss_weight=1.0)]),
+    train_cfg=dict(),
+    test_cfg=dict(mode='whole')
+    )
 
 dataset_type = 'ColorectalDataset'
-data_root = 'data/processed_colorectal_data'
-#data_root = 'data/hrt2_seg_validation_set_200'
+data_root = 'data/crc'
 train_pipeline = [
     dict(type='LoadImageFromFile'),
     dict(type='LoadAnnotations'),
@@ -49,7 +74,7 @@ train_dataloader = dict(
         data_root=data_root,
         reduce_zero_label=reduce_zero_label,
         data_prefix=dict(
-            img_path='img_dir/train', depth_map_path='ann_dir/train'),
+            img_path='train/image', depth_map_path='train/label'),
         pipeline=train_pipeline))
 val_dataloader = dict(
     batch_size=48,
@@ -60,8 +85,8 @@ val_dataloader = dict(
         type=dataset_type,
         data_root=data_root,
         reduce_zero_label=reduce_zero_label,
-        data_prefix=dict(img_path='img_dir/val', depth_map_path='ann_dir/val'),
-        #data_prefix=dict(img_path='img', depth_map_path='ann'),
+        data_prefix=dict(
+            img_path='val/image', depth_map_path='val/label'),
         pipeline=test_pipeline))
 test_dataloader = val_dataloader
 
@@ -70,13 +95,15 @@ test_evaluator = val_evaluator
 
 
 # optimizer
-optimizer = dict(type='SGD', lr=0.001, momentum=0.95, weight_decay=0.0005)
+# optimizer = dict(
+#     type='AdamW', lr=0.0001, betas=(0.9, 0.999), weight_decay=0.0001)
+optimizer = dict(type='SGD', lr=0.01, momentum=0.99, weight_decay=0.005,nesterov=True)
 optim_wrapper = dict(type='OptimWrapper', optimizer=optimizer, clip_grad=None)
 # learning policy
 param_scheduler = [
     dict(
         type='PolyLR',
-        eta_min=1e-4,
+        eta_min=0,
         power=0.9,
         begin=0,
         end=20000,

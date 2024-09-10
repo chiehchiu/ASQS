@@ -5,7 +5,9 @@ _base_ = [
 img_scale = (512, 512)
 reduce_zero_label=False # bug
 find_unused_parameters = True
-data_preprocessor = dict(size=img_scale)
+data_preprocessor = dict(size=img_scale,
+                         mean=[123.675, 116.28, 103.53],
+                         std=[58.395, 57.12, 57.375])
 model = dict(
     data_preprocessor=data_preprocessor,
     decode_head=dict(

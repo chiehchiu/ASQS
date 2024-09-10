@@ -738,6 +738,7 @@ class LoadImageFromNpyFile(LoadImageFromFile):
         """
 
         filename = results['img_path']
+        print(filename)
 
         try:
             if Path(filename).suffix in ['.npy', '.npz']:
@@ -816,8 +817,6 @@ class LoadImageFromMultiSlices(LoadImageFromFile):
                 return None
             else:
                 raise e
-        # in some cases, images are not read successfully, the img would be
-        # `None`, refer to https://github.com/open-mmlab/mmpretrain/issues/1427
         img = stacked_features
         assert img is not None, f'failed to load image: {filename}'
         if self.to_float32:
