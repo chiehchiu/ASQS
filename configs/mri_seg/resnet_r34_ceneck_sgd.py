@@ -43,7 +43,8 @@ model = dict(
         channels=0,
         num_classes=0,
         loss_decode=[
-        dict(type='CrossEntropyLoss', use_sigmoid=True,loss_weight=1.0)]),
+        dict(type='CrossEntropyLoss', use_sigmoid=False,loss_weight=1.0),
+        dict(type='DiceLoss', loss_name='loss_dice', loss_weight=1.0)]),
     train_cfg=dict(),
     test_cfg=dict(mode='whole')
     )
@@ -74,10 +75,10 @@ train_dataloader = dict(
         data_root=data_root,
         reduce_zero_label=reduce_zero_label,
         data_prefix=dict(
-            img_path='train/image', depth_map_path='train/label'),
+            img_path='new_train/image', depth_map_path='new_train/label'),
         pipeline=train_pipeline))
 val_dataloader = dict(
-    batch_size=2,
+    batch_size=24,
     num_workers=2,
     persistent_workers=True,
     sampler=dict(type='DefaultSampler', shuffle=False),
@@ -95,15 +96,17 @@ test_evaluator = val_evaluator
 
 
 # optimizer
-optimizer = dict(
-    type='AdamW', lr=0.0001, betas=(0.9, 0.999), weight_decay=0.0001)
+# optimizer = dict(
+#     type='AdamW', lr=0.0001, betas=(0.9, 0.999), weight_decay=0.0001)
+# optimizer = dict(type='SGD', lr=0.05, momentum=0.99, weight_decay=0.0005)
+optimizer = dict(type='SGD', lr=0.05, momentum=0.99, weight_decay=0.005,nesterov=True)
 optim_wrapper = dict(type='OptimWrapper', optimizer=optimizer, clip_grad=None)
 # learning policy
 param_scheduler = [
     dict(
         type='PolyLR',
-        eta_min=1e-4,
-        power=0.9,
+        eta_min=0,
+        power=1.0,
         begin=0,
         end=20000,
         by_epoch=False)

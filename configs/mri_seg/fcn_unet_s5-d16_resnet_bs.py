@@ -16,55 +16,37 @@ norm_cfg = dict(type='BN', requires_grad=True)
 model = dict(
     type='EncoderDecoder',
     data_preprocessor=data_preprocessor,
-    pretrained=None,
+    pretrained='torchvision://resnet34',
     backbone=dict(
-        type='UNet',
-        in_channels=3,
-        base_channels=32,
-        num_stages=5,
-        strides=(1, 2, 2, 2, 2),
-        enc_num_convs=(2, 2, 2, 2, 2),
-        dec_num_convs=(2, 2, 2, 2),
-        downsamples=(False, False, False, False),
-        enc_dilations=(1, 1, 1, 1, 1),
-        dec_dilations=(1, 1, 1, 1),
-        with_cp=False,
-        conv_cfg=None,
+        type='ResNet',
+        depth=34,
+        num_stages=4,
+        out_indices=(0, 1, 2, 3),
+        # dilations=(1, 1, 2, 4),
+        # strides=(1, 2, 1, 1),
+        dilations=(1, 1, 1, 1),
+        strides=(1, 2, 2, 2),
         norm_cfg=norm_cfg,
-        act_cfg=dict(type='LeakyReLU',inplace=True),
-        upsample_cfg=dict(type='InterpConv'),
-        norm_eval=False),
-    decode_head=dict(
-        type='FCNHead',
-        in_channels=32,
-        in_index=4,
+        norm_eval=False,
+        style='pytorch',
+        contract_dilation=True),
+    neck=dict(
+        type='CENetNeck',
+        in_channels=[64, 128, 256, 512],
+        out_channels=64, #大小和第一层是一样的:64,128,128
         channels=32,
-        num_convs=1,
-        concat_input=False,
-        dropout_ratio=0.1,
         num_classes=3,
-        norm_cfg=norm_cfg,
-        align_corners=False,
+        num_outs=4),
+    decode_head=dict(
+        type='CEHead',
+        in_channels=0,
+        channels=0,
+        num_classes=0,
         loss_decode=[
-            dict(type='CrossEntropyLoss', use_sigmoid=False,loss_weight=1.0),
-            dict(type='DiceLoss', loss_name='loss_dice', loss_weight=1.0)]),
-    # auxiliary_head=dict(
-    #     type='FCNHead',
-    #     in_channels=128,
-    #     in_index=3,
-    #     channels=64,
-    #     num_convs=1,
-    #     concat_input=False,
-    #     dropout_ratio=0.1,
-    #     num_classes=2,
-    #     norm_cfg=norm_cfg,
-    #     align_corners=False,
-    #     loss_decode=dict(
-    #         type='CrossEntropyLoss', use_sigmoid=False, loss_weight=0.4)),
-    # model training and testing settings
+        dict(type='CrossEntropyLoss', use_sigmoid=False,loss_weight=1.0),
+        dict(type='DiceLoss', loss_name='loss_dice', loss_weight=1.0)]),
     train_cfg=dict(),
     test_cfg=dict(mode='whole')
-    # test_cfg=dict(mode='slide', crop_size=256, stride=170)
     )
 
 dataset_type = 'ColorectalDataset'
@@ -84,7 +66,7 @@ test_pipeline = [
     dict(type='PackSegInputs')
 ]
 train_dataloader = dict(
-    batch_size=12,
+    batch_size=48,
     num_workers=2,
     persistent_workers=True,
     sampler=dict(type='InfiniteSampler', shuffle=True),
@@ -96,7 +78,7 @@ train_dataloader = dict(
             img_path='train/image', depth_map_path='train/label'),
         pipeline=train_pipeline))
 val_dataloader = dict(
-    batch_size=24,
+    batch_size=48,
     num_workers=2,
     persistent_workers=True,
     sampler=dict(type='DefaultSampler', shuffle=False),
@@ -114,22 +96,25 @@ test_evaluator = val_evaluator
 
 
 # optimizer
+# optimizer = dict(
+#     type='SGD', lr=0.001, betas=(0.9, 0.999), weight_decay=0.0001)
+# optimizer = dict(type='SGD', lr=0.01, momentum=0.99, weight_decay=0.005)
 optimizer = dict(
     type='AdamW', lr=0.001, betas=(0.9, 0.999), weight_decay=0.0001)
-# optimizer = dict(type='SGD', lr=0.01, momentum=0.99, weight_decay=0.0005,nesterov=True)
 
 optim_wrapper = dict(type='OptimWrapper', optimizer=optimizer, clip_grad=None)
 # learning policy
 param_scheduler = [
     dict(
         type='PolyLR',
-        eta_min=0,
-        power=0.9,
-        begin=0,
-        end=20000,
-        by_epoch=False)
+        eta_min=0, #最后的时候的lr
+        power=1.0,
+        begin=0, #开始的iter
+        end=20000, #结束的iter
+        by_epoch=False,
+        verbose=False)
 ]
-# training schedule for 40k
+# training schedule for 20k
 train_cfg = dict(type='IterBasedTrainLoop', max_iters=20000, val_interval=200)
 val_cfg = dict(type='ValLoop')
 test_cfg = dict(type='TestLoop')
