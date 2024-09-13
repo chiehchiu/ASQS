@@ -63,51 +63,6 @@ class SPPblock(nn.Module):
         out = torch.cat([self.layer1, self.layer2, self.layer3, self.layer4, x], 1)
 
         return out
-    
-# class UpConvBlock(nn.Module):
-#     def __init__(self,
-#                  conv_block,
-#                  in_channels,
-#                  skip_channels,
-#                  out_channels,
-#                  num_convs=2,
-#                  stride=1,
-#                  dilation=1,
-#                  with_cp=False,
-#                  conv_cfg=None,
-#                  norm_cfg=dict(type='BN'),
-#                  act_cfg=dict(type='ReLU'),
-#                  upsample_cfg=dict(mode='nearest'),
-#                  dcn=None,
-#                  plugins=None):
-#         super().__init__()
-#         assert dcn is None, 'Not implemented yet.'
-#         assert plugins is None, 'Not implemented yet.'
-#         self.upsample_cfg = upsample_cfg.copy()
-#         self.conv_block = conv_block(
-#             # in_channels=2 * skip_channels,
-#             in_channels=skip_channels,
-#             out_channels=out_channels,
-#             num_convs=num_convs,
-#             stride=stride,
-#             dilation=dilation,
-#             with_cp=with_cp,
-#             conv_cfg=conv_cfg,
-#             norm_cfg=norm_cfg,
-#             act_cfg=act_cfg,
-#             dcn=None,
-#             plugins=None)
-
-#     def forward(self, skip, x):
-#         """Forward function."""
-#         prev_shape = skip.shape[2:]
-#         x = resize(skip, size=prev_shape, **self.upsample_cfg)
-#         # out = torch.cat([skip, x], dim=1)
-#         out = skip + x
-#         out = self.conv_block(out)
-
-#         return out
-    
 
 class DecoderBlock(nn.Module):
     def __init__(self, in_channels, n_filters):

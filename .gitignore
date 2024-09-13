@@ -104,8 +104,9 @@ venv.bak/
 
 # mypy
 .mypy_cache/
-
+debug_val_tumor
 data
+CRC_hrt2_nii
 .vscode
 .idea
 
