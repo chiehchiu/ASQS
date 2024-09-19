@@ -32,19 +32,34 @@ model = dict(
     neck=dict(
         type='CENetNeck',
         in_channels=[256, 512, 1024, 2048],
-        out_channels=64, #大小和第一层是一样的:64,128,128
-        channels=32,
-        num_classes=3,
-        num_outs=4),
+        out_channels=256, #->[1024,512,256,256];CENet中decoder2和decoder1的输出channel相同 
+        # channels=32,
+        # num_classes=3,
+        # num_outs=4
+        ),
    decode_head=dict(
         type='CEHead',
-        in_channels=0,
-        channels=0,
-        num_classes=0,
+        in_channels=256,
+        channels=32,
+        num_classes=3,
         dropout_ratio=0.5,
+        in_index=-1,
         loss_decode=[
-        dict(type='CrossEntropyLoss', use_sigmoid=False,loss_weight=1.0),
+        dict(type='CrossEntropyLoss', use_sigmoid=False,class_weight=[1, 80, 40],loss_weight=1.0),
         dict(type='DiceLoss', loss_name='loss_dice', loss_weight=1.0)]),
+    auxiliary_head=dict(
+        type='FCNHead',
+        in_channels=256,
+        in_index=-2,
+        channels=32,
+        num_convs=1,
+        concat_input=False,
+        dropout_ratio=0.1,
+        num_classes=3,
+        norm_cfg=norm_cfg,
+        align_corners=False,
+        loss_decode=dict(
+            type='CrossEntropyLoss', use_sigmoid=False, loss_weight=0.4)),
     train_cfg=dict(),
     test_cfg=dict(mode='whole')
     )
@@ -87,7 +102,7 @@ val_dataloader = dict(
         data_root=data_root,
         reduce_zero_label=reduce_zero_label,
         data_prefix=dict(
-            img_path='test/image', depth_map_path='test/label'),
+            img_path='val/image', depth_map_path='val/label'),
         pipeline=test_pipeline))
 test_dataloader = val_dataloader
 

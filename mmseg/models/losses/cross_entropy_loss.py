@@ -47,7 +47,8 @@ def cross_entropy(pred,
         label,
         weight=class_weight,
         reduction='none',
-        ignore_index=ignore_index)
+        ignore_index=ignore_index,
+        label_smoothing=0.0)
     # print('min:',pred.min())
     # print('max:',pred.max())
     

@@ -95,7 +95,7 @@ class CEMetric(BaseMetric):
                 data_sample['loss']=self.cal_loss(pred_logist,label)
 
             # format_result
-            # self.output_dir = '/home/mjc/code/medseg_dev/debug_train_tumor/'
+            # self.output_dir = '/home/mjc/code/medseg_dev/debug_val_tumor/'
             if self.output_dir is not None:
                 basename = osp.splitext(osp.basename(
                     data_sample['img_path']))[0]
@@ -106,7 +106,7 @@ class CEMetric(BaseMetric):
                 img_bytes = get(img_path)
                 img = mmcv.imfrombytes(img_bytes, channel_order='rgb')
 
-                if data_sample['loss'].cpu().data>0.1:
+                if data_sample['loss'].cpu().data>0.0:
                     fig, axs = plt.subplots(2, 3, figsize=(15, 5))
                     axs[0][0].imshow(img)
                     axs[0][0].set_title('Image_'+basename+'.png')
@@ -124,7 +124,7 @@ class CEMetric(BaseMetric):
                     axs[1][2].imshow(data_sample['seg_logits']['data'][2,:,:].sigmoid().cpu().numpy()*255)
 
                     data_sample['seg_logits']['data'][1,:,:].sigmoid()*255
-                    plt.savefig(self.output_dir+str(data_sample['loss'].cpu().data)+'_'+basename+'.png')
+                    plt.savefig(self.output_dir+str(data_sample['loss'].cpu().data)+basename+'.png')
                     plt.close()
                 
 
@@ -199,7 +199,7 @@ class CEMetric(BaseMetric):
 
     @staticmethod
     def cal_loss(pred_label: torch.tensor, label: torch.tensor):
-        # weights =  torch.tensor([0.00000001, 1., 0.00000001]).float().to(device='cuda') #########
+        # weights =  torch.tensor([1., 0.00000001, 0.00000001 ]).float().to(device='cuda') #########
         weights = None
         pred_label = pred_label.unsqueeze(0)
         label = label.unsqueeze(0)

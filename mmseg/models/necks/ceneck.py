@@ -99,9 +99,8 @@ class CENetNeck(BaseModule):
     def __init__(self,
                  in_channels,
                  out_channels,
-                 channels,
-                 num_outs,
-                 num_classes,
+                #  channels,
+                #  num_classes,
                  upsample_cfg=dict(mode='nearest'),
                  init_cfg=dict(
                      type='Xavier', layer='Conv2d', distribution='uniform')):
@@ -109,9 +108,8 @@ class CENetNeck(BaseModule):
         assert isinstance(in_channels, list)
         self.in_channels = in_channels
         self.out_channels = out_channels
-        self.channels = channels
+        # self.channels = channels
         self.num_ins = len(in_channels)
-        self.num_outs = num_outs
         self.fp16_enabled = False
         self.upsample_cfg = upsample_cfg.copy()
 
@@ -123,12 +121,11 @@ class CENetNeck(BaseModule):
         self.decoder2 = DecoderBlock(in_channels[-3], in_channels[-4])
         self.decoder1 = DecoderBlock(in_channels[-4], in_channels[-4])
 
-        self.finaldeconv1 = nn.ConvTranspose2d(in_channels[0], channels, 4, 2, 1)
-        self.finalrelu1 = nonlinearity
-        self.finalconv2 = nn.Conv2d(channels, channels, 3, padding=1)
-        self.finalrelu2 = nonlinearity
-        # num_classes = 3
-        self.finalconv3 = nn.Conv2d(channels, num_classes, 3, padding=1)
+        # self.finaldeconv1 = nn.ConvTranspose2d(in_channels[0], channels, 4, 2, 1)
+        # self.finalrelu1 = nonlinearity
+        # self.finalconv2 = nn.Conv2d(channels, channels, 3, padding=1)
+        # self.finalrelu2 = nonlinearity
+        # self.finalconv3 = nn.Conv2d(channels, num_classes, 3, padding=1)
 
 
 
@@ -150,12 +147,17 @@ class CENetNeck(BaseModule):
         d2 = self.decoder2(d3) + e1  # ->torch.Size([48, 64, 128, 128])
         d1 = self.decoder1(d2)  # ->torch.Size([48, 64, 256, 256])
 
-        # outs = []
-        out = self.finaldeconv1(d1)  # ->torch.Size([48, 32, 512, 512])
-        out = self.finalrelu1(out)
-        out = self.finalconv2(out)
-        out = self.finalrelu2(out)
-        out = self.finalconv3(out)  # ->torch.Size([48, 3, 512, 512])
-        # outs.append(out)
+        outs = []
+        outs.append(d4)
+        outs.append(d3)
+        outs.append(d2)
+        outs.append(d1)
 
-        return out
+        # out = self.finaldeconv1(d1)  # ->torch.Size([48, 32, 512, 512])
+        # out = self.finalrelu1(out)
+        # out = self.finalconv2(out)
+        # out = self.finalrelu2(out)
+        # out = self.finalconv3(out)  # ->torch.Size([48, 3, 512, 512])
+
+
+        return tuple(outs)
