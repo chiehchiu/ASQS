@@ -65,7 +65,8 @@ model = dict(
     )
 
 dataset_type = 'ColorectalMultiViewDataset'
-data_root = 'data/debug'
+# data_root = 'data/crc/sub_dir_analysis/'
+data_root = 'debug/'
 train_pipeline = [
     dict(type='LoadImageFromMultiSlices'),
     dict(type='LoadAnnotations'),
@@ -107,6 +108,7 @@ val_dataloader = dict(
 test_dataloader = val_dataloader
 
 val_evaluator = dict(type='CEMetric', iou_metrics=['mDice'])#,ignore_index = 0)
+# val_evaluator = dict(type='IoUMetric', iou_metrics=['mIoU', 'mDice'])
 test_evaluator = val_evaluator
 
 
