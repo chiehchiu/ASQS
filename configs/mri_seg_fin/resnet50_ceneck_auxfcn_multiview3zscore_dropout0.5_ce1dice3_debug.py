@@ -65,8 +65,7 @@ model = dict(
     )
 
 dataset_type = 'ColorectalMultiViewDataset'
-# data_root = 'data/crc/sub_dir_analysis/'
-data_root = 'debug/'
+data_root = 'data/crc/sub_dir_analysis/'
 train_pipeline = [
     dict(type='LoadImageFromMultiSlices'),
     dict(type='LoadAnnotations'),
@@ -103,7 +102,7 @@ val_dataloader = dict(
         data_root=data_root,
         reduce_zero_label=reduce_zero_label,
         data_prefix=dict(
-            img_path='image', depth_map_path='label'),
+            img_path='Ratio/G300_640/image', depth_map_path='Ratio/G300_640/label'),
         pipeline=test_pipeline))
 test_dataloader = val_dataloader
 
