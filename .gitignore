@@ -16,6 +16,7 @@ downloads/
 eggs/
 .circleci/
 .dev_scripts/
+.dist_test/
 .github/
 .gitignore
 .owners.yml
