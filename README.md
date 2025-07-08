@@ -6,8 +6,9 @@
 
 ## Introduction
 
-
-![demo image](resources/seg_demo.gif)
+<p align="center">
+  <img src="resources/seg_demo.gif" alt="demo image">
+</p>
 
 <details open>
 <summary>Major features</summary>
@@ -30,14 +31,12 @@
 
 </details>
 
-## What's New
+## TODO
 
-v0.26.0 was released in 7/1/2022:
+- Support different backbones (SwinUNETR, Unet, DiNTS, Unet++)
+- Pesudo label release
 
-- Update New SegFormer models on ADE20K
-- Dedicated MMSegWandbHook for MMSegmentation to use wandb visualization tool
 
-Please refer to [changelog.md](docs/en/changelog.md) for details and release history.
 
 ## Installation
 
@@ -59,7 +58,46 @@ A Colab tutorial is also provided. You may preview the notebook [here](demo/MMSe
 
 ## Benchmark and model zoo
 
-Results and models are available in the [model zoo](docs/en/model_zoo.md).
+**AbdomenAtlas Cohort**
+
+
+
+|  Index   | Organ  | Index | Organ |
+|  ----  | ----  |  ----  | ----  |
+| 1  | Spleen | 17 | Left Lung |
+| 2  | Right Kidney | 18  | Colon |
+| 3  | Left Kidney | 19  | Intestine |
+| 4  | Gall Bladder | 20  | Rectum |
+| 5  | Esophagus | 21  | Bladder |
+| 6  | Liver | 22  | Prostate |
+| 7  | Stomach | 23  | Left Head of Femur |
+| 8  | Aorta | 24  | Right Head of Femur |
+| 9  | Postcava | 25  | Celiac Trunk |
+| 10  | Portal Vein and Splenic Vein | 26  | Kidney Tumor |
+| 11  | Pancreas | 27  | Liver Tumor |
+| 12  | Right Adrenal Gland | 28  | Pancreas Tumor |
+| 13  | Left Adrenal Gland | 29  | Hepatic Vessel Tumor |
+| 14  | Duodenum | 30  | Lung Tumor |
+| 15  | Hepatic Vessel | 31  | Colon Tumor |
+| 16  | Right Lung | 32  | Kidney Cyst |
+
+**CRC_HRT2 Cohort**
+`数据路径: /media/majiechao/CRC_hrt2_nii`
+```colorectal cancer dataset. The file structure should be.
+        ├── data
+        │   ├── ColorectalDataset
+        │   │   ├── train.txt 
+        │   │   ├── test.txt        
+        │   │   ├── img
+        │   │   │   │   ├── xxx_001.jpg
+        │   │   │   │   ├── xxx_002.jpg
+        │   │   │   │   ├── ...
+        │   │   ├── label
+        │   │   │   │   ├── xxx_001.jpg
+        │   │   │   │   ├── xxx_002.jpg
+        │   │   │   │   ├── ...
+```
+
 
 Supported backbones:
 
@@ -112,87 +150,3 @@ Supported methods:
 - [x] [Segmenter (ICCV'2021)](configs/segmenter)
 - [x] [SegFormer (NeurIPS'2021)](configs/segformer)
 - [x] [K-Net (NeurIPS'2021)](configs/knet)
-
-Supported datasets:
-
-- [x] [Cityscapes](https://github.com/open-mmlab/mmsegmentation/blob/master/docs/en/dataset_prepare.md#cityscapes)
-- [x] [PASCAL VOC](https://github.com/open-mmlab/mmsegmentation/blob/master/docs/en/dataset_prepare.md#pascal-voc)
-- [x] [ADE20K](https://github.com/open-mmlab/mmsegmentation/blob/master/docs/en/dataset_prepare.md#ade20k)
-- [x] [Pascal Context](https://github.com/open-mmlab/mmsegmentation/blob/master/docs/en/dataset_prepare.md#pascal-context)
-- [x] [COCO-Stuff 10k](https://github.com/open-mmlab/mmsegmentation/blob/master/docs/en/dataset_prepare.md#coco-stuff-10k)
-- [x] [COCO-Stuff 164k](https://github.com/open-mmlab/mmsegmentation/blob/master/docs/en/dataset_prepare.md#coco-stuff-164k)
-- [x] [CHASE_DB1](https://github.com/open-mmlab/mmsegmentation/blob/master/docs/en/dataset_prepare.md#chase-db1)
-- [x] [DRIVE](https://github.com/open-mmlab/mmsegmentation/blob/master/docs/en/dataset_prepare.md#drive)
-- [x] [HRF](https://github.com/open-mmlab/mmsegmentation/blob/master/docs/en/dataset_prepare.md#hrf)
-- [x] [STARE](https://github.com/open-mmlab/mmsegmentation/blob/master/docs/en/dataset_prepare.md#stare)
-- [x] [Dark Zurich](https://github.com/open-mmlab/mmsegmentation/blob/master/docs/en/dataset_prepare.md#dark-zurich)
-- [x] [Nighttime Driving](https://github.com/open-mmlab/mmsegmentation/blob/master/docs/en/dataset_prepare.md#nighttime-driving)
-- [x] [LoveDA](https://github.com/open-mmlab/mmsegmentation/blob/master/docs/en/dataset_prepare.md#loveda)
-- [x] [Potsdam](https://github.com/open-mmlab/mmsegmentation/blob/master/docs/en/dataset_prepare.md#isprs-potsdam)
-- [x] [Vaihingen](https://github.com/open-mmlab/mmsegmentation/blob/master/docs/en/dataset_prepare.md#isprs-vaihingen)
-- [x] [iSAID](https://github.com/open-mmlab/mmsegmentation/blob/master/docs/en/dataset_prepare.md#isaid)
-
-## FAQ
-
-Please refer to [FAQ](docs/en/faq.md) for frequently asked questions.
-
-## Contributing
-
-We appreciate all contributions to improve MMSegmentation. Please refer to [CONTRIBUTING.md](.github/CONTRIBUTING.md) for the contributing guideline.
-
-## Acknowledgement
-
-MMSegmentation is an open source project that welcome any contribution and feedback.
-We wish that the toolbox and benchmark could serve the growing research
-community by providing a flexible as well as standardized toolkit to reimplement existing methods
-and develop their own new semantic segmentation methods.
-
-## Changes Made to MMCV
-
-The naive resize function provided by mmcv is not compatible with mask of more than 3 channels, which is widely used for medical segmentation tasks. It should be replaced for correct behavior. The solution was provided here  https://github.com/open-mmlab/mmcv/issues/578
-
-Add those functions to mmcv/image/geometric.py 
-
-## Unsolved bugs
-If set seg_pad_value to 255 in Pad for image processing pipelines, for input with depth >3, may encounter an assertion in opencv:
-
-```cv2.error: OpenCV(4.4.0) /tmp/pip-req-build-cg56sov1/opencv/modules/core/src/copy.cpp:1463: error: (-215:Assertion failed) value[0] == value[1] && value[0] == value[2] && value[0] == value[3] in function 'copyMakeBorder'```
-
-## Citation
-
-If you find this project useful in your research, please consider cite:
-
-```bibtex
-@misc{mmseg2020,
-    title={{MMSegmentation}: OpenMMLab Semantic Segmentation Toolbox and Benchmark},
-    author={MMSegmentation Contributors},
-    howpublished = {\url{https://github.com/open-mmlab/mmsegmentation}},
-    year={2020}
-}
-```
-
-## License
-
-MMSegmentation is released under the Apache 2.0 license, while some specific features in this library are with other licenses. Please refer to [LICENSES.md](LICENSES.md) for the careful check, if you are using our code for commercial matters.
-
-## Projects in OpenMMLab
-
-- [MMCV](https://github.com/open-mmlab/mmcv): OpenMMLab foundational library for computer vision.
-- [MIM](https://github.com/open-mmlab/mim): MIM installs OpenMMLab packages.
-- [MMClassification](https://github.com/open-mmlab/mmclassification): OpenMMLab image classification toolbox and benchmark.
-- [MMDetection](https://github.com/open-mmlab/mmdetection): OpenMMLab detection toolbox and benchmark.
-- [MMDetection3D](https://github.com/open-mmlab/mmdetection3d): OpenMMLab's next-generation platform for general 3D object detection.
-- [MMRotate](https://github.com/open-mmlab/mmrotate): OpenMMLab rotated object detection toolbox and benchmark.
-- [MMSegmentation](https://github.com/open-mmlab/mmsegmentation): OpenMMLab semantic segmentation toolbox and benchmark.
-- [MMOCR](https://github.com/open-mmlab/mmocr): OpenMMLab text detection, recognition, and understanding toolbox.
-- [MMPose](https://github.com/open-mmlab/mmpose): OpenMMLab pose estimation toolbox and benchmark.
-- [MMHuman3D](https://github.com/open-mmlab/mmhuman3d): OpenMMLab 3D human parametric model toolbox and benchmark.
-- [MMSelfSup](https://github.com/open-mmlab/mmselfsup): OpenMMLab self-supervised learning toolbox and benchmark.
-- [MMRazor](https://github.com/open-mmlab/mmrazor): OpenMMLab model compression toolbox and benchmark.
-- [MMFewShot](https://github.com/open-mmlab/mmfewshot): OpenMMLab fewshot learning toolbox and benchmark.
-- [MMAction2](https://github.com/open-mmlab/mmaction2): OpenMMLab's next-generation action understanding toolbox and benchmark.
-- [MMTracking](https://github.com/open-mmlab/mmtracking): OpenMMLab video perception toolbox and benchmark.
-- [MMFlow](https://github.com/open-mmlab/mmflow): OpenMMLab optical flow toolbox and benchmark.
-- [MMEditing](https://github.com/open-mmlab/mmediting): OpenMMLab image and video editing toolbox.
-- [MMGeneration](https://github.com/open-mmlab/mmgeneration): OpenMMLab image and video generative models toolbox.
-- [MMDeploy](https://github.com/open-mmlab/mmdeploy): OpenMMLab Model Deployment Framework.
