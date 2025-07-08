@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="resources/mmseg-logo.png" width="600"/>
+  <img src="resources/pray.png" width="600"/>
 </div>
 
 ## Introduction
