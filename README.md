@@ -42,7 +42,12 @@ Please refer to [get_started.md](docs/en/get_started.md#installation) for instal
 
 ## Get Started
 
-`conda activate medseg`
+```
+conda activate t21p311
+pip install -v -e .
+```
+
+
 
 ## Benchmark and model zoo
 
