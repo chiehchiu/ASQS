@@ -34,6 +34,13 @@ class BaseSegmentor(BaseModel, metaclass=ABCMeta):
     def with_neck(self) -> bool:
         """bool: whether the segmentor has neck"""
         return hasattr(self, 'neck') and self.neck is not None
+    
+    @property
+    def with_classifier(self)-> bool:
+        """bool: whether the segmentor has with_classifier"""
+        return hasattr(self,'classifier_head') and self.classifier_head is not None
+    
+    
 
     @property
     def with_auxiliary_head(self) -> bool:

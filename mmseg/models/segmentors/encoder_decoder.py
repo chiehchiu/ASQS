@@ -1,5 +1,6 @@
 # Copyright (c) OpenMMLab. All rights reserved.
 import logging
+import torch
 from typing import List, Optional
 
 import torch.nn as nn
@@ -74,6 +75,8 @@ class EncoderDecoder(BaseSegmentor):
                  backbone: ConfigType,
                  decode_head: ConfigType,
                  neck: OptConfigType = None,
+                 classifier_neck=None, #J
+                 classifier_head=None,
                  auxiliary_head: OptConfigType = None,
                  train_cfg: OptConfigType = None,
                  test_cfg: OptConfigType = None,
@@ -89,8 +92,12 @@ class EncoderDecoder(BaseSegmentor):
         self.backbone = MODELS.build(backbone)
         if neck is not None:
             self.neck = MODELS.build(neck)
+        #
+        if classifier_neck is not None:
+            self.classifier_neck = MODELS.build(classifier_neck)
         self._init_decode_head(decode_head)
         self._init_auxiliary_head(auxiliary_head)
+        self._init_classifier_head(classifier_head)
 
         self.train_cfg = train_cfg
         self.test_cfg = test_cfg
@@ -113,6 +120,13 @@ class EncoderDecoder(BaseSegmentor):
                     self.auxiliary_head.append(MODELS.build(head_cfg))
             else:
                 self.auxiliary_head = MODELS.build(auxiliary_head)
+    
+    def _init_classifier_head(self, classifier_head):
+        """Initialize ``classifier_head``"""
+        if classifier_head is not None:
+            self.classifier_head = MODELS.build(classifier_head)
+        if self.with_classifier: #
+            self.classifier_head.init_weights()
 
     def extract_feat(self, inputs: Tensor) -> List[Tensor]:
         """Extract features from images."""
@@ -126,11 +140,24 @@ class EncoderDecoder(BaseSegmentor):
         """Encode images with backbone and decode into a semantic segmentation
         map of the same size as input."""
         x = self.extract_feat(inputs)
-        seg_logits = self.decode_head.predict(x, batch_img_metas,
+        if self.with_classifier:
+            seg_logits = self.decode_head.predict(x, batch_img_metas,
                                               self.test_cfg)
-
-        return seg_logits
-
+            return seg_logits #TODO
+        else:
+            seg_logits = self.decode_head.predict(x, batch_img_metas,
+                                              self.test_cfg)
+            return seg_logits
+    
+    def _classifier_head_forward_train(self, inputs: List[Tensor],
+                                   data_samples: SampleList) -> dict:
+        losses = dict()
+        inputs = self.classifier_neck(inputs[0]) # output of ceneck TODO
+        gt_label = torch.stack([(data_samples[x].gt_sem_seg.data == 2).sum() > 100 for x in range(len(data_samples))]).long()  #num tumor pixel > 100 slice is True
+        inputs = self.classifier_head(inputs,gt_label)
+        loss_classifier = self.classifier_head.loss(F.softmax(inputs, dim=1), gt_label, self.train_cfg)
+        losses.update(add_prefix(loss_classifier, 'classifier'))
+        return losses
     def _decode_head_forward_train(self, inputs: List[Tensor],
                                    data_samples: SampleList) -> dict:
         """Run forward function and calculate loss for decode head in
@@ -181,7 +208,9 @@ class EncoderDecoder(BaseSegmentor):
         if self.with_auxiliary_head:
             loss_aux = self._auxiliary_head_forward_train(x, data_samples)
             losses.update(loss_aux)
-
+        if self.with_classifier:
+            loss_cls = self._classifier_head_forward_train(x,data_samples)
+            losses.update(loss_cls)
         return losses
 
     def predict(self,
@@ -235,7 +264,10 @@ class EncoderDecoder(BaseSegmentor):
         Returns:
             Tensor: Forward output of model without any post-processes.
         """
-        x = self.extract_feat(inputs)
+        if self.with_classifier:
+            x = self.extract_feat(inputs)
+        else:
+            x = self.extract_feat(inputs)
         return self.decode_head.forward(x)
 
     def slide_inference(self, inputs: Tensor,

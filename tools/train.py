@@ -1,3 +1,5 @@
+import os
+os.environ['CUDA_VISIBLE_DEVICES']='1'
 # Copyright (c) OpenMMLab. All rights reserved.
 import argparse
 import logging

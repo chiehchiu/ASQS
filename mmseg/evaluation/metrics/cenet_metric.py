@@ -17,7 +17,7 @@ from mmengine.fileio import get
 from mmengine.visualization import Visualizer
 from mmseg.registry import METRICS
 import matplotlib.pyplot as plt
-
+import cv2
 
 @METRICS.register_module()
 class CEMetric(BaseMetric):
@@ -96,7 +96,7 @@ class CEMetric(BaseMetric):
                 data_sample['loss']=self.cal_loss(pred_logist,label)
 
             # format_result
-            # self.output_dir = '/home/mjc/code/medseg_dev/debug_val/' #show-dir
+            # self.output_dir = '/home/mjc/code/medseg_dev/debug_val_onlymask/' #show-dir
             if self.output_dir is not None:
                 area_intersect, area_union, area_pred_label, area_label = self.intersect_and_union(pred_label, label, num_classes,
                                              self.ignore_index)
@@ -108,8 +108,10 @@ class CEMetric(BaseMetric):
                 png_filename = osp.abspath(
                     osp.join(self.output_dir, f'{basename}.png'))
                 output_mask = pred_label.cpu().numpy()
+                cv2.imwrite(png_filename,output_mask)
+                '''
                 img_path = data_sample['img_path']
-                img_bytes = get(img_path)
+                img_bytes = get(img_path)s
                 img = mmcv.imfrombytes(img_bytes, channel_order='rgb')
                 if data_sample['loss'].cpu().data>0.0:
                     fig, axs = plt.subplots(2, 3, figsize=(15, 5))
@@ -130,9 +132,9 @@ class CEMetric(BaseMetric):
                     axs[1][2].imshow(data_sample['seg_logits']['data'][2,:,:].sigmoid().cpu().numpy()*255)
 
                     data_sample['seg_logits']['data'][1,:,:].sigmoid()*255
-                    plt.savefig(self.output_dir+str(data_sample['loss'].cpu().data)+basename+'.png')
+                    plt.savefig(self.output_dir+basename+'_'+str(data_sample['loss'].cpu().data)+'.png')
                     plt.close()
-                
+                '''
 
 
     def compute_metrics(self, results: list) -> Dict[str, float]:
