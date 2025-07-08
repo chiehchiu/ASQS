@@ -20,7 +20,8 @@ def re_images():
     new_list= []
 
     for i in os.listdir(patient_path):
-        match = re.search(r'\[(\d+)', i)
+        # match = re.search(r'\[(\d+)', i)
+        match = re.search(r'(\d+)', i)
         if match:
             number = match.group(1).zfill(6)
             #如果数字已经在字典中，增加其计数
@@ -30,7 +31,8 @@ def re_images():
                 number_counts[number] = 1
             # 根据数字的计数来命名文件
             if number_counts[number] == 1:
-                new_file_name = f"{number}.nii.gz"
+                # new_file_name = f"{number}.nii.gz"
+                new_file_name = f"CRC_{number}_0000.nii.gz"
             else:
                 suffix = chr(96 + number_counts[number])
                 new_file_name = f"{number}{suffix}.nii.gz"
@@ -48,8 +50,8 @@ def re_mask():
     pattern_with_underscore = r'_(\d+)_'
     pattern_without_underscore = r'^(\d+)_' 
     for i in os.listdir(patient_mask):
-
-        match = re.search(pattern_with_underscore, i)
+        # match = re.search(pattern_with_underscore, i)
+        match = re.search(r'(\d+)', i)
         if match:
             number = match.group(1).zfill(6)
         else:
@@ -64,7 +66,8 @@ def re_mask():
         else:
             number_counts[number] = 1
         if number_counts[number] == 1:
-            new_file_name = f"{number}.nii.gz"
+            # new_file_name = f"{number}.nii.gz"
+            new_file_name = f"CRC_{number}.nii.gz"
         os.rename(os.path.join(patient_mask,i),os.path.join(patient_mask,new_file_name))
 
 re_mask()

@@ -1,3 +1,0 @@
-CONFIGS=$1
-
-CUDA_VISIBLE_DEVICES=2,3 tools/dist_train.sh $CONFIGS 2

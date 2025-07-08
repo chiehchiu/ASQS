@@ -9,6 +9,7 @@ __pycache__/
 # Distribution / packaging
 .Python
 build/
+dataset2025_new.csv
 data/
 develop-eggs/
 dist/
