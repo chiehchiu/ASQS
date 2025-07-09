@@ -64,6 +64,15 @@ pip install -v -e .
   - image：原图切片 9584 slices(394 patients)
   - label：包含012的标注
   - label2：只有01的标注
+
+weight:resnet50_ceneck_auxfcn_multiview3zscore_dropout0.5_ce1dice3tumorloss.py
+  +------------+-------+-------+
+|   Class    |  Dice |  Acc  |
++------------+-------+-------+
+| background | 99.51 | 99.52 |
+|   tumor    | 75.42 | 77.78 |
+|    wall    | 71.29 | 69.67 |
++------------+-------+-------+
 #### 病人中加入全阴性的数据(only_tumor)
 导致数据的label只有bg和tumor
 `数据路径:/home/mjc/code/MMedSeg/data/only_tumor/`
@@ -80,16 +89,29 @@ pip install -v -e .
     - nifti_new_det：叠加detection的nifti
     - nifti_old_det：叠加detection的nifti -->
 
+#### 病人中加入多批全阴性的数据(only_tumor_2025:2947个数据，其中2047个阳性；重新分train/val)
+相对来说，对于第一批数据，只多了75个腺瘤阳性，以及900个阴性
+`数据路径:/media/Projects_data_share/CRC_2025/dataset2025/`
+  - train：
+    - image 57344 slices 
+    - label
+  - val：
+    - image 11825 slices 
+    - label
+
++------------+-------+-------+
+|   Class    |  Dice |  Acc  |
++------------+-------+-------+
+| background | 99.89 | 99.91 |
+|   tumor    | 81.63 |  79.1 |
++------------+-------+-------+
 
 ### 基于3D Nii的数据集：
-
 `数据路径:/media/yw/CRC/dataset2025/`
 数据量：2947个nii（包括阳性和阴性；其中阴性无nii mask）
 有msk的阳性为2047个nii数据
 
 
-
-- only_tumor：加入了494(394+100)阴性数据的训练-测试集
 
 
 
