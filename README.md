@@ -66,6 +66,8 @@ pip install -v -e .
   - label2：只有01的标注
 
 weight:resnet50_ceneck_auxfcn_multiview3zscore_dropout0.5_ce1dice3tumorloss.py
+
+```
   +------------+-------+-------+
 |   Class    |  Dice |  Acc  |
 +------------+-------+-------+
@@ -73,6 +75,7 @@ weight:resnet50_ceneck_auxfcn_multiview3zscore_dropout0.5_ce1dice3tumorloss.py
 |   tumor    | 75.42 | 77.78 |
 |    wall    | 71.29 | 69.67 |
 +------------+-------+-------+
+```
 #### 病人中加入全阴性的数据(only_tumor)
 导致数据的label只有bg和tumor
 `数据路径:/home/mjc/code/MMedSeg/data/only_tumor/`
@@ -99,12 +102,14 @@ weight:resnet50_ceneck_auxfcn_multiview3zscore_dropout0.5_ce1dice3tumorloss.py
     - image 11825 slices 
     - label
 
+```
 +------------+-------+-------+
 |   Class    |  Dice |  Acc  |
 +------------+-------+-------+
 | background | 99.89 | 99.91 |
 |   tumor    | 81.63 |  79.1 |
 +------------+-------+-------+
+```
 
 ### 基于3D Nii的数据集：
 `数据路径:/media/yw/CRC/dataset2025/`
