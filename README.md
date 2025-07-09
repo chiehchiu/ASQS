@@ -4,9 +4,9 @@
 
 ## Introduction
 
-<p align="center">
+<div align="center">
   <img src="resources/seg_demo.gif" alt="demo image">
-</p>
+</div>
 
 <details open>
 <summary>Major features</summary>
@@ -78,6 +78,7 @@ weight:resnet50_ceneck_auxfcn_multiview3zscore_dropout0.5_ce1dice3tumorloss.py
 ```
 #### 病人中加入全阴性的数据(only_tumor)
 导致数据的label只有bg和tumor
+
 `数据路径:/home/mjc/code/MMedSeg/data/only_tumor/`
   - train：
     - image 45089 slices (1825 patients)
