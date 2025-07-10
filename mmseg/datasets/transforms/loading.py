@@ -738,7 +738,6 @@ class LoadImageFromNpyFile(LoadImageFromFile):
         """
 
         filename = results['img_path']
-        print(filename)
 
         try:
             if Path(filename).suffix in ['.npy', '.npz']:
@@ -777,11 +776,6 @@ class LoadImageFromNpyFile(LoadImageFromFile):
 
 @TRANSFORMS.register_module()
 class LoadImageFromMultiSlices(LoadImageFromFile):
-    def __init__(self,multiview: int = 1):
-        super().__init__()
-        self.multiview = multiview
-
-
     def transform(self, results: dict) -> Optional[dict]:
         """Functions to load image.
 
@@ -794,7 +788,7 @@ class LoadImageFromMultiSlices(LoadImageFromFile):
         """
         filename = results['img_path']
         filename_list = []
-        multiview = self.multiview
+        multiview = 1
         for i in range(-multiview,multiview+1):
             match = re.search(r'_(\d+)\.png', filename)
             idx = int(match.group(1))
@@ -830,3 +824,34 @@ class LoadImageFromMultiSlices(LoadImageFromFile):
         results['img_shape'] = img.shape[:2]
         results['ori_shape'] = img.shape[:2]
         return results
+    
+
+@TRANSFORMS.register_module()
+class LoadMultiSlicesInfer(BaseTransform):
+    def __init__(self, **kwargs) -> None:
+        super().__init__()
+        self.from_file = TRANSFORMS.build(
+            dict(type='LoadImageFromMultiSlices', **kwargs))
+        
+    def transform(self, single_input: Union[str, np.ndarray, dict]) -> dict:
+        """Transform function to add image meta information.
+
+        Args:
+            results (dict): Result dict with Webcam read image in
+                ``results['img']``.
+
+        Returns:
+            dict: The dict contains loaded image and meta information.
+        """
+        if isinstance(single_input, str):
+            inputs = dict(img_path=single_input)
+        elif isinstance(single_input, np.ndarray):
+            inputs = dict(img=single_input)
+        elif isinstance(single_input, dict):
+            inputs = single_input
+        else:
+            raise NotImplementedError
+
+        if 'img' in inputs:
+            return self.from_ndarray(inputs)
+        return self.from_file(inputs)

@@ -143,12 +143,3 @@ def get_path_list(path):
         full_path = os.path.join(path, filename)
         res.append(full_path)
     return res
-
-
-with open('/home/mjc/code/medseg_dev/only.txt')as f:
-    cc = f.readlines()
-xx =[]
-for i in cc:
-    xx.append('/home/mjc/code/medseg_dev/debug_val_onlymask/'+i[:-1])
-pre = predLoader(xx)
-pre.save_as_nifti('/home/mjc/code/medseg_dev/debug_val_onlymask_nii/')

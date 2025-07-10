@@ -1,5 +1,4 @@
 import numpy as np
-import torch
 from sklearn.metrics import confusion_matrix, accuracy_score, precision_score, recall_score, f1_score, roc_auc_score
 
 
@@ -19,27 +18,33 @@ class SegmentationMetrics3D:
         计算单个3D数组对的所有指标
         """
         assert pred_3d.shape == gt_3d.shape, "预测结果和真实标签的维度必须一致"
-        
+
         tp = np.sum((pred_3d == 1) & (gt_3d == 1))  # 真阳性
         fp = np.sum((pred_3d == 1) & (gt_3d != 1))  # 假阳性
         tn = np.sum((pred_3d != 1) & (gt_3d != 1))  # 真阴性
         fn = np.sum((pred_3d != 1) & (gt_3d == 1))  # 假阴性
 
+        if tp == 0 and fp == 0 and fn == 0:
+            return {
+                "Dice": 1.0,
+                "IoU": 1.0,
+                "Accuracy": 1.0,
+                "Sensitivity": 1.0,
+                "Specificity": 1.0,
+                "Precision": 1.0
+            }
+
         # 计算指标
         smooth = 1e-6  # 避免除零错误
-        dice = 2 * tp / (2 * tp + fp + fn + smooth)     
-        area_intersect, area_union, area_pred_label, area_label = self.intersect_and_union(pred_3d, gt_3d)
-        dice_2 = 2 * area_intersect/(area_pred_label+area_label)
+        dice = 2 * tp / (2 * tp + fp + fn + smooth)
         jaccard = tp / (tp + fp + fn + smooth)
         accuracy = (tp + tn) / (tp + fp + tn + fn + smooth)
         sensitivity = tp / (tp + fn + smooth)
         specificity = tn / (tn + fp + smooth)
         precision = tp / (tp + fp + smooth)
-        # print('Dice:',dice)
-        # print('Dice2:',dice_2)
+        
         return {
             "Dice": dice,
-            "Dice_2": dice_2,
             "IoU": jaccard,
             "Accuracy": accuracy,
             "Sensitivity": sensitivity,
@@ -53,7 +58,6 @@ class SegmentationMetrics3D:
         """
         total_metrics = {
             "Dice": 0.0,
-            "Dice_2":0.0,
             "IoU": 0.0,
             "Accuracy": 0.0,
             "Sensitivity": 0.0,
@@ -72,28 +76,6 @@ class SegmentationMetrics3D:
         average_metrics = {key: total_metrics[key] / num_samples for key in total_metrics}
         
         return average_metrics
-    
-    @staticmethod #定义静态方法，静态方法不接收self参数
-    def intersect_and_union(pred_label: torch.tensor, label: torch.tensor):
-        # Calculate Intersection and Union.
-        num_classes = 3
-        ignore_index = 255
-        mask = label != ignore_index
-        pred_label = torch.from_numpy(pred_label[mask])
-        label = torch.from_numpy(label[mask].astype(np.uint8))
-        intersect = pred_label[pred_label == label].clone().detach()
-        # intersect = torch.tensor(pred_label[pred_label == label])
-        area_intersect = torch.histc(
-            intersect.float(), bins=(num_classes), min=0,
-            max=num_classes - 1).cpu() 
-        area_pred_label = torch.histc(
-            pred_label.float(), bins=(num_classes), min=0,
-            max=num_classes - 1).cpu()
-        area_label = torch.histc(
-            label.float(), bins=(num_classes), min=0,
-            max=num_classes - 1).cpu()
-        area_union = area_pred_label + area_label - area_intersect
-        return area_intersect, area_union, area_pred_label, area_label
     
 
 
@@ -149,4 +131,3 @@ class ClassificationMetrics3D:
             'AUC': self.auc(),
             'confusion': self.confusion
         }
-
