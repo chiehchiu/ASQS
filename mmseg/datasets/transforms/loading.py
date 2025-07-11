@@ -240,7 +240,6 @@ class LoadBiomedicalImageFromFile(BaseTransform):
 
         data_bytes = fileio.get(filename, self.backend_args)
         img = datafrombytes(data_bytes, backend=self.decode_backend)
-
         if self.to_float32:
             img = img.astype(np.float32)
 
@@ -253,7 +252,8 @@ class LoadBiomedicalImageFromFile(BaseTransform):
         if self.to_xyz:
             img = img.transpose(0, 3, 2, 1)
 
-        results['img'] = img
+        # results['img'] = img
+        results['img'] = img[0,:] #在formatting的时候，只支持3 Dimension
         results['img_shape'] = img.shape[1:]
         results['ori_shape'] = img.shape[1:]
         return results
@@ -416,7 +416,6 @@ class LoadBiomedicalData(BaseTransform):
         data = datafrombytes(data_bytes, backend=self.decode_backend)
         # img is 4D data (N, X, Y, Z), N is the number of protocol
         img = data[:-1, :]
-
         if self.decode_backend == 'nifti':
             img = img.transpose(0, 3, 2, 1)
 

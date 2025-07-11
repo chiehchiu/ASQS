@@ -152,7 +152,8 @@ class BasicBlock(nn.Module):
 
         def _inner_forward(x):
             identity = x
-
+            import ipdb
+            ipdb.set_trace()
             out = self.conv1(x)
             out = self.norm1(out)
             out = self.relu(out)

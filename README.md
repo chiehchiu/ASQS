@@ -179,4 +179,32 @@ CT模型
 
 
 TODO:在该数据集上的一些methods的效果。
+```
+#3D模型 nii.gz
+step1:修改config[这次直接在project当中修改]
+step2:data_root->对于train/val的split，有两种分法：
+      1.直接以文件夹的形式划分
+        dataset=dict(
+        type=dataset_type,
+        data_root=data_root,
+        data_prefix=dict(
+            img_path='val/image', depth_map_path='val/label'),
+        pipeline=test_pipeline)
+      2.以anno.txt的形式划分
+      #直接加一个ann_file就行
+        dataset=dict(
+        type=dataset_type,
+        data_root=data_root,
+        ann_file='train.txt', #要写到具体的数据nii.gz
+        data_prefix=dict(img_path='images/', seg_map_path='masks/'),
+        pipeline=train_pipeline)
+step2:修改dataset_type = 'ColorectalMultiViewDatas'【其实就是注册建立一个新的数据表示】
+@DATASETS.register_module()
+class BaseSegDataset(BaseDataset)
+
+step3:TODO 目前还不支持3D模型
+```
+
+Pray_nii2png.py
+2D Images Models
 

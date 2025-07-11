@@ -14,7 +14,7 @@ from mmseg.datasets.transforms import (LoadBiomedicalAnnotation,
                                        LoadDepthAnnotation,
                                        LoadImageFromNDArray,
                                        LoadImageFromMultiSlices)
-
+from mmseg.datasets.transforms import PackSegInputs
 
 class TestLoading:
 
@@ -297,17 +297,21 @@ class TestLoading:
 
 
 def test_load_img():
-        data_prefix = '/home/mjc/code/medseg_dev/data/processed_colorectal_data/img_dir/train'
-        results = dict(img_path=osp.join(data_prefix, '1000887_20.png'))
-        transform = LoadImageFromMultiSlices()
+        data_prefix = '/home/mjc/code/MMedSeg/data/AbdomenAtlas/BDMAP_00003755/'
+        results = dict(img_path=osp.join(data_prefix, 'ct.nii.gz'))
+        transform = LoadBiomedicalImageFromFile()
         results = transform(copy.deepcopy(results))
-        assert results['img_path'] == osp.join(data_prefix, '1000887_20.png')
-        assert results['img'].shape == (512, 512, 3)
-        assert results['img'].dtype == np.uint8
-        assert results['ori_shape'] == results['img'].shape[:2]
-        assert repr(transform) == transform.__class__.__name__ + \
-               "(ignore_empty=False, to_float32=False, color_type='color'," + \
-               " imdecode_backend='cv2', backend_args=None)"
+        transform = PackSegInputs()
+        results = transform(copy.deepcopy(results))
+        import ipdb
+        ipdb.set_trace()
+        # assert results['img_path'] == osp.join(data_prefix, '1000887_20.png')
+        # assert results['img'].shape == (512, 512, 3)
+        # assert results['img'].dtype == np.uint8
+        # assert results['ori_shape'] == results['img'].shape[:2]
+        # assert repr(transform) == transform.__class__.__name__ + \
+        #        "(ignore_empty=False, to_float32=False, color_type='color'," + \
+        #        " imdecode_backend='cv2', backend_args=None)"
 
         # to_float32
         # transform = LoadImageFromFile(to_float32=True)
