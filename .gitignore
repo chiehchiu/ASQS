@@ -129,3 +129,11 @@ mmseg/.mim
 
 # Pytorch
 *.pth
+pretrain/
+
+# Large dumps (GitHub rejects files over 100MB)
+algo_series_data_202609151529.csv
+local_database_series_list.csv
+
+# local mount symlink
+yw

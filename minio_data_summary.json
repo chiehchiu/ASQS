@@ -1,0 +1,572 @@
+{
+  "minio_ok": true,
+  "minio_endpoint": "192.168.1.58:8665",
+  "minio_bucket": "pray",
+  "catalog_source": "algo_series_data_202609151529.csv (MinIO series catalog, deleted=0)",
+  "total_series": 388210,
+  "total_patients": 35756,
+  "with_oss_path": 388164,
+  "with_mask": 14620,
+  "modality_series": {
+    "MR": 282143,
+    "CT": 100152,
+    "SC": 293,
+    "REQUEST": 5436,
+    "WJ": 53,
+    "(empty)": 42,
+    "NM": 51,
+    "OT": 1,
+    "CJ": 18,
+    "PT": 6,
+    "Request": 15
+  },
+  "MR_patients": 25822,
+  "CT_patients": 12541,
+  "HRT2_series": 12722,
+  "HRT2_patients": 9115,
+  "strict_T2_series": 20141,
+  "loose_T2_series": 74836,
+  "loose_T2_patients": 20664,
+  "inspection_top": [
+    [
+      "直肠癌",
+      204598
+    ],
+    [
+      "直肠癌-阴性",
+      48587
+    ],
+    [
+      "结肠癌",
+      39075
+    ],
+    [
+      "待确认",
+      26371
+    ],
+    [
+      "阴性",
+      12327
+    ],
+    [
+      "间质瘤",
+      11072
+    ],
+    [
+      "炎症性肠病",
+      8441
+    ],
+    [
+      "腺瘤",
+      7776
+    ],
+    [
+      "腺癌",
+      6455
+    ],
+    [
+      "(empty)",
+      6127
+    ],
+    [
+      "未分类（癌）",
+      4393
+    ],
+    [
+      "宫颈癌",
+      4128
+    ],
+    [
+      "未分类",
+      2303
+    ],
+    [
+      "神经内分泌肿瘤",
+      2063
+    ],
+    [
+      "腺瘤或腺癌",
+      1836
+    ],
+    [
+      "腺瘤伴癌变",
+      1059
+    ],
+    [
+      "1.透明细胞癌",
+      391
+    ],
+    [
+      "透明细胞肾癌",
+      293
+    ],
+    [
+      "平滑肌瘤",
+      183
+    ],
+    [
+      "淋巴瘤",
+      167
+    ]
+  ],
+  "organ_top": [
+    [
+      "直肠",
+      254335
+    ],
+    [
+      "结肠",
+      39109
+    ],
+    [
+      "(empty)",
+      35975
+    ],
+    [
+      "待确认",
+      13913
+    ],
+    [
+      "前列腺",
+      10097
+    ],
+    [
+      "子宫",
+      9946
+    ],
+    [
+      "小肠",
+      8482
+    ],
+    [
+      "盆腔或前列腺",
+      8179
+    ],
+    [
+      "未分类（结肠或直肠）",
+      4393
+    ],
+    [
+      "未分类",
+      2682
+    ],
+    [
+      "肾脏",
+      894
+    ],
+    [
+      "盆腔",
+      200
+    ],
+    [
+      "膀胱",
+      5
+    ]
+  ],
+  "rc_series": {
+    "rc_pos": 204598,
+    "other": 135025,
+    "rc_neg": 48587
+  },
+  "rc_patients": {
+    "rc_pos": 18679,
+    "other": 13110,
+    "rc_neg": 3967
+  },
+  "date_min": "2010-01-06",
+  "date_max": "2025-08-17",
+  "hospitals": {
+    "SRRSH": {
+      "series": 133037,
+      "patients": 10694,
+      "MR": 93742,
+      "CT": 39295,
+      "other_mod": 0,
+      "HRT2": 6437,
+      "strict_T2": 9571,
+      "loose_T2": 26686,
+      "rc_pos_series": 57317,
+      "rc_neg_series": 38329,
+      "other_insp_series": 37391,
+      "rc_pos_patients": 3501,
+      "rc_neg_patients": 2838,
+      "other_insp_patients": 4355,
+      "with_mask": 8713
+    },
+    "SAHZU": {
+      "series": 78947,
+      "patients": 5861,
+      "MR": 32944,
+      "CT": 45976,
+      "other_mod": 27,
+      "HRT2": 700,
+      "strict_T2": 4903,
+      "loose_T2": 8480,
+      "rc_pos_series": 42035,
+      "rc_neg_series": 0,
+      "other_insp_series": 36912,
+      "rc_pos_patients": 2010,
+      "rc_neg_patients": 0,
+      "other_insp_patients": 3851,
+      "with_mask": 2539
+    },
+    "ZJCH": {
+      "series": 41680,
+      "patients": 2438,
+      "MR": 41680,
+      "CT": 0,
+      "other_mod": 0,
+      "HRT2": 32,
+      "strict_T2": 32,
+      "loose_T2": 11259,
+      "rc_pos_series": 6830,
+      "rc_neg_series": 0,
+      "other_insp_series": 34850,
+      "rc_pos_patients": 405,
+      "rc_neg_patients": 0,
+      "other_insp_patients": 2033,
+      "with_mask": 0
+    },
+    "HNCH": {
+      "series": 34763,
+      "patients": 3165,
+      "MR": 34763,
+      "CT": 0,
+      "other_mod": 0,
+      "HRT2": 3738,
+      "strict_T2": 3738,
+      "loose_T2": 8503,
+      "rc_pos_series": 27187,
+      "rc_neg_series": 7576,
+      "other_insp_series": 0,
+      "rc_pos_patients": 2239,
+      "rc_neg_patients": 926,
+      "other_insp_patients": 0,
+      "with_mask": 1863
+    },
+    "FUMCH": {
+      "series": 24975,
+      "patients": 824,
+      "MR": 23534,
+      "CT": 1441,
+      "other_mod": 0,
+      "HRT2": 231,
+      "strict_T2": 231,
+      "loose_T2": 4845,
+      "rc_pos_series": 24975,
+      "rc_neg_series": 0,
+      "other_insp_series": 0,
+      "rc_pos_patients": 824,
+      "rc_neg_patients": 0,
+      "other_insp_patients": 0,
+      "with_mask": 0
+    },
+    "SAHSU": {
+      "series": 15393,
+      "patients": 798,
+      "MR": 15392,
+      "CT": 0,
+      "other_mod": 1,
+      "HRT2": 330,
+      "strict_T2": 330,
+      "loose_T2": 2741,
+      "rc_pos_series": 15393,
+      "rc_neg_series": 0,
+      "other_insp_series": 0,
+      "rc_pos_patients": 798,
+      "rc_neg_patients": 0,
+      "other_insp_patients": 0,
+      "with_mask": 216
+    },
+    "FAHZU": {
+      "series": 9114,
+      "patients": 1026,
+      "MR": 8060,
+      "CT": 1054,
+      "other_mod": 0,
+      "HRT2": 57,
+      "strict_T2": 57,
+      "loose_T2": 3319,
+      "rc_pos_series": 8084,
+      "rc_neg_series": 0,
+      "other_insp_series": 1030,
+      "rc_pos_patients": 683,
+      "rc_neg_patients": 0,
+      "other_insp_patients": 343,
+      "with_mask": 0
+    },
+    "GLMC": {
+      "series": 8166,
+      "patients": 388,
+      "MR": 4038,
+      "CT": 3837,
+      "other_mod": 291,
+      "HRT2": 0,
+      "strict_T2": 0,
+      "loose_T2": 972,
+      "rc_pos_series": 0,
+      "rc_neg_series": 0,
+      "other_insp_series": 8166,
+      "rc_pos_patients": 0,
+      "rc_neg_patients": 0,
+      "other_insp_patients": 388,
+      "with_mask": 0
+    },
+    "FAHSU": {
+      "series": 6876,
+      "patients": 707,
+      "MR": 6876,
+      "CT": 0,
+      "other_mod": 0,
+      "HRT2": 469,
+      "strict_T2": 469,
+      "loose_T2": 1465,
+      "rc_pos_series": 6876,
+      "rc_neg_series": 0,
+      "other_insp_series": 0,
+      "rc_pos_patients": 707,
+      "rc_neg_patients": 0,
+      "other_insp_patients": 0,
+      "with_mask": 557
+    },
+    "NBDEYY": {
+      "series": 6832,
+      "patients": 6832,
+      "MR": 6832,
+      "CT": 0,
+      "other_mod": 0,
+      "HRT2": 0,
+      "strict_T2": 0,
+      "loose_T2": 1444,
+      "rc_pos_series": 6632,
+      "rc_neg_series": 0,
+      "other_insp_series": 200,
+      "rc_pos_patients": 6632,
+      "rc_neg_patients": 0,
+      "other_insp_patients": 200,
+      "with_mask": 0
+    },
+    "HZ2YY": {
+      "series": 5139,
+      "patients": 264,
+      "MR": 2169,
+      "CT": 2970,
+      "other_mod": 0,
+      "HRT2": 0,
+      "strict_T2": 0,
+      "loose_T2": 580,
+      "rc_pos_series": 0,
+      "rc_neg_series": 0,
+      "other_insp_series": 5139,
+      "rc_pos_patients": 0,
+      "rc_neg_patients": 0,
+      "other_insp_patients": 264,
+      "with_mask": 0
+    },
+    "YNCH": {
+      "series": 4818,
+      "patients": 279,
+      "MR": 4818,
+      "CT": 0,
+      "other_mod": 0,
+      "HRT2": 306,
+      "strict_T2": 306,
+      "loose_T2": 1046,
+      "rc_pos_series": 4818,
+      "rc_neg_series": 0,
+      "other_insp_series": 0,
+      "rc_pos_patients": 279,
+      "rc_neg_patients": 0,
+      "other_insp_patients": 0,
+      "with_mask": 0
+    },
+    "SZMCH": {
+      "series": 4128,
+      "patients": 392,
+      "MR": 3838,
+      "CT": 290,
+      "other_mod": 0,
+      "HRT2": 0,
+      "strict_T2": 0,
+      "loose_T2": 1174,
+      "rc_pos_series": 0,
+      "rc_neg_series": 0,
+      "other_insp_series": 4128,
+      "rc_pos_patients": 0,
+      "rc_neg_patients": 0,
+      "other_insp_patients": 392,
+      "with_mask": 0
+    },
+    "TZMH": {
+      "series": 3958,
+      "patients": 298,
+      "MR": 36,
+      "CT": 164,
+      "other_mod": 3758,
+      "HRT2": 0,
+      "strict_T2": 0,
+      "loose_T2": 1076,
+      "rc_pos_series": 0,
+      "rc_neg_series": 2682,
+      "other_insp_series": 1276,
+      "rc_pos_patients": 0,
+      "rc_neg_patients": 203,
+      "other_insp_patients": 95,
+      "with_mask": 0
+    },
+    "SHAXH": {
+      "series": 2205,
+      "patients": 193,
+      "MR": 2203,
+      "CT": 0,
+      "other_mod": 2,
+      "HRT2": 398,
+      "strict_T2": 398,
+      "loose_T2": 715,
+      "rc_pos_series": 2195,
+      "rc_neg_series": 0,
+      "other_insp_series": 10,
+      "rc_pos_patients": 192,
+      "rc_neg_patients": 0,
+      "other_insp_patients": 1,
+      "with_mask": 0
+    },
+    "HZ3YY": {
+      "series": 1812,
+      "patients": 159,
+      "MR": 0,
+      "CT": 6,
+      "other_mod": 1806,
+      "HRT2": 0,
+      "strict_T2": 0,
+      "loose_T2": 165,
+      "rc_pos_series": 0,
+      "rc_neg_series": 0,
+      "other_insp_series": 1812,
+      "rc_pos_patients": 0,
+      "rc_neg_patients": 0,
+      "other_insp_patients": 159,
+      "with_mask": 0
+    },
+    "JHCH": {
+      "series": 1487,
+      "patients": 496,
+      "MR": 0,
+      "CT": 1487,
+      "other_mod": 0,
+      "HRT2": 0,
+      "strict_T2": 0,
+      "loose_T2": 0,
+      "rc_pos_series": 0,
+      "rc_neg_series": 0,
+      "other_insp_series": 1487,
+      "rc_pos_patients": 0,
+      "rc_neg_patients": 0,
+      "other_insp_patients": 496,
+      "with_mask": 0
+    },
+    "TUTH": {
+      "series": 1073,
+      "patients": 75,
+      "MR": 567,
+      "CT": 476,
+      "other_mod": 30,
+      "HRT2": 17,
+      "strict_T2": 17,
+      "loose_T2": 154,
+      "rc_pos_series": 464,
+      "rc_neg_series": 0,
+      "other_insp_series": 609,
+      "rc_pos_patients": 31,
+      "rc_neg_patients": 0,
+      "other_insp_patients": 44,
+      "with_mask": 0
+    },
+    "ZRLYYY": {
+      "series": 954,
+      "patients": 166,
+      "MR": 483,
+      "CT": 471,
+      "other_mod": 0,
+      "HRT2": 7,
+      "strict_T2": 89,
+      "loose_T2": 172,
+      "rc_pos_series": 954,
+      "rc_neg_series": 0,
+      "other_insp_series": 0,
+      "rc_pos_patients": 166,
+      "rc_neg_patients": 0,
+      "other_insp_patients": 0,
+      "with_mask": 228
+    },
+    "TZYY": {
+      "series": 907,
+      "patients": 124,
+      "MR": 168,
+      "CT": 739,
+      "other_mod": 0,
+      "HRT2": 0,
+      "strict_T2": 0,
+      "loose_T2": 40,
+      "rc_pos_series": 0,
+      "rc_neg_series": 0,
+      "other_insp_series": 907,
+      "rc_pos_patients": 0,
+      "rc_neg_patients": 0,
+      "other_insp_patients": 124,
+      "with_mask": 0
+    },
+    "ZS6Y": {
+      "series": 838,
+      "patients": 212,
+      "MR": 0,
+      "CT": 838,
+      "other_mod": 0,
+      "HRT2": 0,
+      "strict_T2": 0,
+      "loose_T2": 0,
+      "rc_pos_series": 838,
+      "rc_neg_series": 0,
+      "other_insp_series": 0,
+      "rc_pos_patients": 212,
+      "rc_neg_patients": 0,
+      "other_insp_patients": 0,
+      "with_mask": 0
+    },
+    "NBLHL": {
+      "series": 600,
+      "patients": 198,
+      "MR": 0,
+      "CT": 600,
+      "other_mod": 0,
+      "HRT2": 0,
+      "strict_T2": 0,
+      "loose_T2": 0,
+      "rc_pos_series": 0,
+      "rc_neg_series": 0,
+      "other_insp_series": 600,
+      "rc_pos_patients": 0,
+      "rc_neg_patients": 0,
+      "other_insp_patients": 198,
+      "with_mask": 0
+    },
+    "SHJX": {
+      "series": 508,
+      "patients": 167,
+      "MR": 0,
+      "CT": 508,
+      "other_mod": 0,
+      "HRT2": 0,
+      "strict_T2": 0,
+      "loose_T2": 0,
+      "rc_pos_series": 0,
+      "rc_neg_series": 0,
+      "other_insp_series": 508,
+      "rc_pos_patients": 0,
+      "rc_neg_patients": 0,
+      "other_insp_patients": 167,
+      "with_mask": 504
+    }
+  },
+  "hospital_count": 23
+}

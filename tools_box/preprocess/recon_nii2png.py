@@ -10,6 +10,7 @@ from skimage import exposure
 import cv2
 import nibabel as nib
 from skimage.restoration import denoise_nl_means, estimate_sigma
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 
 def readnii(path, array=0):
@@ -45,41 +46,48 @@ def apply_window(image, window_width, window_level):
 ABDOMEN_WINDOW_WIDTH = 400
 ABDOMEN_WINDOW_LEVEL = 40
 
+def process_patient(PatientName, nii_path, save_png_path, save_label_path):
+    if 'BDMAP' not in PatientName:
+        return
+    print('PROCESSING:', PatientName)
+    Patientid = PatientName.split('_')[1]
+    patient_img_nii = join(nii_path, str(PatientName), f"ct.nii.gz")
+    patient_mask_nii = join(nii_path, str(PatientName), f"combined_labels.nii.gz")
+    try:
+        IMG_arr = readnii(patient_img_nii, 1)
+        MSK_arr = readnii(patient_mask_nii, 1)
+    except Exception as e:
+        print(f"Error reading {PatientName}: {e}")
+        return
+    if IMG_arr.shape != MSK_arr.shape:
+        return
+    count = 0
+    print(IMG_arr.shape)
+    for idx in range(IMG_arr.shape[0]):
+        img = IMG_arr[idx]
+        msk = MSK_arr[idx]
+        img = apply_window(img, ABDOMEN_WINDOW_WIDTH, ABDOMEN_WINDOW_LEVEL)
+        img = np.flipud(img)
+        msk = np.flipud(msk)
+        img_path = join(save_png_path, f"{Patientid}_{count:03d}.png")
+        cv2.imwrite(img_path, img)
+        msk_path = join(save_label_path, f"{Patientid}_{count:03d}.png")
+        cv2.imwrite(msk_path, msk.astype(np.float16))
+        count += 1
+
 def main():
     nii_path = f'/home/mjc/code/MMedSeg/data/AbdomenAtlas/'
     save_png_path = f'/home/mjc/code/MMedSeg/data/AbdomenAtlas_images/train/image/'
     save_label_path = f'/home/mjc/code/MMedSeg/data/AbdomenAtlas_images/train/label/'
     PatientNames = sorted(os.listdir(nii_path))
-
-    for i, ipname in enumerate(PatientNames):
-        if 'BDMAP' not in ipname: #.cache文件
-            continue
-        print('PROCESSING:',ipname)
-        PatientName = PatientNames[i]
-        Patientid = PatientName.split('_')[1]
-
-        patient_img_nii = join(nii_path, str(PatientName), f"ct.nii.gz")
-        patient_mask_nii = join(nii_path, str(PatientName), f"combined_labels.nii.gz")
- 
-        IMG_arr = readnii(patient_img_nii, 1)
-        MSK_arr = readnii(patient_mask_nii, 1)
-        if IMG_arr.shape != MSK_arr.shape:
-            continue
-        count = 0
-        print(IMG_arr.shape)
-        for idx in range(IMG_arr.shape[0]):#(84, 452, 512) 上下颠倒
-            img = IMG_arr[idx]
-            msk = MSK_arr[idx]
-            # img = img.astype(np.uint16) #从-999,999变成了0,65535
-            img = apply_window(img, ABDOMEN_WINDOW_WIDTH, ABDOMEN_WINDOW_LEVEL)
-            # 上下翻转
-            img = np.flipud(img)
-            msk = np.flipud(msk)
-            img_path = join(save_png_path, f"{Patientid}_{count:03d}.png")
-            cv2.imwrite(img_path, img)
-            msk_path = join(save_label_path, f"{Patientid}_{count:03d}.png")
-            cv2.imwrite(msk_path, msk.astype(np.float16))
-            count += 1
+    with ThreadPoolExecutor(max_workers=96) as executor:
+        futures = []
+        for PatientName in PatientNames:
+            futures.append(
+                executor.submit(process_patient, PatientName, nii_path, save_png_path, save_label_path)
+            )
+        for future in as_completed(futures):
+            future.result()
 
 if __name__ == "__main__":
     main()

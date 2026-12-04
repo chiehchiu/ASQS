@@ -41,13 +41,13 @@ model = dict(
         type='CEHead',
         in_channels=256,
         channels=32,
-        num_classes=3,
+        num_classes=31,
         dropout_ratio=0.5,
         in_index=-1,
         loss_decode=[
         dict(type='CrossEntropyLoss', use_sigmoid=False,loss_weight=1.0),
         dict(type='DiceLoss', loss_name='loss_dice', loss_weight=20.0),
-        dict(type='CrossEntropyLoss', loss_name='loss_tumor', class_weight=[0.000000001, 1, 0.5],loss_weight=0.1)]),
+        dict(type='CrossEntropyLoss', loss_name='loss_tumor',loss_weight=0.1)]),
     auxiliary_head=dict(
         type='FCNHead',
         in_channels=256,
@@ -56,7 +56,7 @@ model = dict(
         num_convs=1,
         concat_input=False,
         dropout_ratio=0.1,
-        num_classes=3,
+        num_classes=31,
         norm_cfg=norm_cfg,
         align_corners=False,
         loss_decode=dict(
@@ -65,20 +65,20 @@ model = dict(
     test_cfg=dict(mode='whole')
     )
 
-dataset_type = 'AbdDataset'
-data_root = 'data/AbdomenAtlas/'
+dataset_type = 'ColorectalMultiViewDataset'
+data_root = 'data/AbdomenAtlas_images/'
 train_pipeline = [
-    dict(type='LoadBiomedicalImageFromFile'),
-    dict(type='LoadBiomedicalAnnotation'),
-    # dict(type='Resize', scale=img_scale),
-    # dict(type='RandomFlip', direction=['horizontal', 'vertical'],prob=[0.5, 0.5]),
-    # dict(type='RandomRotFlip', rotate_prob=0.0, flip_prob=0.5), 
+    dict(type='LoadImageFromMultiSlices'),
+    dict(type='LoadAnnotations'),
+    dict(type='Resize', scale=img_scale),
+    dict(type='RandomFlip', direction=['horizontal', 'vertical'],prob=[0.5, 0.5]),
+    dict(type='RandomRotFlip', rotate_prob=0.0, flip_prob=0.5), #CUDA Error
     dict(type='PackSegInputs')
 ]
 test_pipeline = [
-    dict(type='LoadBiomedicalImageFromFile'),
-    dict(type='LoadBiomedicalAnnotation'),
-    # dict(type='Resize', scale=img_scale), 
+    dict(type='LoadImageFromMultiSlices'),
+    dict(type='LoadAnnotations'),
+    dict(type='Resize', scale=img_scale), #EncoderDecoder->postprocess_result->img_meta['img_shape']
     dict(type='PackSegInputs')
 ]
 train_dataloader = dict(
@@ -90,7 +90,8 @@ train_dataloader = dict(
         type=dataset_type,
         data_root=data_root,
         reduce_zero_label=reduce_zero_label,
-        ann_file='train.txt',
+        data_prefix=dict(
+            img_path='train/image', depth_map_path='train/label'),
         pipeline=train_pipeline))
 val_dataloader = dict(
     batch_size=12,
@@ -101,11 +102,12 @@ val_dataloader = dict(
         type=dataset_type,
         data_root=data_root,
         reduce_zero_label=reduce_zero_label,
-        ann_file='val.txt',
+        data_prefix=dict(
+            img_path='val/image', depth_map_path='val/label'),
         pipeline=test_pipeline))
 test_dataloader = val_dataloader
 
-val_evaluator = dict(type='CEMetric', iou_metrics=['mDice'])
+val_evaluator = dict(type='CEMetric', iou_metrics=['mDice'])#,ignore_index = 0)
 test_evaluator = val_evaluator
 
 
