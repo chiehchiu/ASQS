@@ -1,7 +1,3 @@
-<div align="center">
-  <img src="resources/pray.png" width="600"/>
-</div>
-
 ## Introduction
 
 <div align="center">
